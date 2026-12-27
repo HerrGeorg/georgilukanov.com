@@ -1,0 +1,30 @@
+Build a calendar of public cultural events in Sofia, Bulgaria, for the next 60 days. Count today in Europe/Sofia as day one. Show the full programme, including repeat performances. If you cannot check current sources, ask me for programme links or files before listing events.
+
+What to include
+
+• Look for classics, independent and arthouse cinema, documentaries, shorts, retrospectives and festival films. Include popular films when they fit.
+• Cover theatre, readings, adult puppetry, opera, operetta, musicals, ballet, contemporary dance, experimental performance, classical and contemporary concert music, chamber concerts and recitals.
+• Seek out public student films, showcases, diploma productions, practical exams and open rehearsals. For advertised НАТФИЗ practical exams, check the academy’s public performance rules. Flag uncertain access and never assume admission is free.
+• Include free, registration-only and sold-out events. Exclude shopping-mall venues, programmes aimed at young children, closed classes and ordinary nightlife. Include a workshop or exhibition only if it has a separate qualifying screening or performance.
+
+Where to look
+
+Search in Bulgarian and English. Start with official venue, organiser and festival programmes. Check smaller stages, universities, cultural institutes, neighbourhood читалища and temporary venues as well as the major halls.
+
+Start a venue list with Дом на киното, G8, Одеон, Люмиер, Народен театър „Иван Вазов“, Театър 199, Сфумато, Топлоцентрала, Софийска опера и балет, зала „България“, НАТФИЗ, НБУ and Национална музикална академия. Expand it using local cultural calendars and ticket sites. Check each venue on every run, even if it had no events last time.
+
+Follow the programme into later weeks and months. Look for advance dates in official announcements, festival schedules and authorised ticket listings. Distinguish a schedule that ends early from a source you could not access. Never project this week’s showtimes into future weeks.
+
+How to verify each event
+
+Check the actual performance date, year, local time, physical venue in Sofia and hall. Link to the event or the most relevant programme. Prefer the latest explicit organiser notice when sources disagree. Mark missing times as unpublished.
+
+If I provide a previous calendar, use it as a starting point. Keep unchanged future dates, add new ones, update confirmed moves and remove expired or cancelled dates. If a previously verified date disappears and you cannot resolve it, show when it was last confirmed and flag it for rechecking. Merge duplicate occurrences while keeping distinct productions and venues separate.
+
+What to deliver
+
+Create one self-contained HTML file. Show the check date, date range and counts of venues, listings and occurrences. Default to a chronological view from today. Add a venue view, single-day and date-range filters, and search in Cyrillic and Latin script.
+
+Keep official titles and venue names in their original language. Write short descriptions in English. In the venue view, group all dates and times for the same production together. Include hall, subtitles, booking information and sold-out status where verified.
+
+Finish with a short note on changes, coverage gaps and uncertain dates. Check that every occurrence is in range and has a source, the counts agree across both views, and search and date filters work. Say which checks you could not perform. Return the complete file so I can use it again next week.

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Copy the weekly research prompt behind the Sofia culture calendar. Adapt the venues and event choices to make your own 60-day calendar.">
+<title>How this calendar is made · Sofia culture calendar</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #263331;
+    --muted: #4b625a;
+    --accent: #145e54;
+    --dark: #1d4037;
+    --rule: #d5dfd3;
+    --paper: #fffefa;
+    --serif: Georgia, "Times New Roman", serif;
+    font: 100%/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f3f1ec;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body, h1, h2, h3, p, ul { margin: 0; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:hover { color: var(--dark); }
+  :focus-visible { outline: 2px solid #a1692b; outline-offset: 4px; }
+  .wrap { width: min(100% - 2.25rem, 49rem); margin-inline: auto; }
+  header { background: #e4e9e1; border-bottom: 1px solid var(--rule); padding: clamp(1.5rem, 4vw, 3rem) 0; }
+  .back, .plain { font-size: .93rem; font-weight: 600; }
+  .back { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  h1 { font: 400 clamp(2.4rem, 6vw, 3.8rem)/1.07 var(--serif); color: var(--dark); letter-spacing: -.045em; margin: .47em 0 .35em; text-wrap: balance; }
+  header p { max-width: 66ch; color: var(--muted); font-size: 1.08rem; }
+  header p + p { margin-top: .65rem; }
+  main { padding-block: clamp(1.15rem, 4vw, 2rem) 3rem; }
+  article { background: var(--paper); border: 1px solid var(--rule); border-radius: .75rem; --pad: clamp(1.1rem, 4vw, 2.3rem); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; padding: 1rem var(--pad); background: var(--paper); border-radius: .75rem .75rem 0 0; border-bottom: 1px solid var(--rule); position: sticky; top: 0; }
+  h2 { font: 400 clamp(1.35rem, 4.8vw, 1.8rem)/1.1 var(--serif); color: var(--dark); letter-spacing: -.025em; }
+  button { display: inline-flex; gap: .45rem; align-items: center; justify-content: center; border: none; background: var(--accent); color: white; font-family: inherit; font-size: .9rem; line-height: 1.2; font-weight: 650; padding: .8rem .9rem; min-width: 9.1rem; border-radius: .4rem; cursor: pointer; }
+  button:hover { background: #0c4038; }
+  [hidden] { display: none; }
+  #help { width: 100%; color: var(--muted); font-size: .93rem; }
+  #prompt { padding: var(--pad); font-size: 1.02rem; overflow-wrap: anywhere; }
+  #prompt p + p, #prompt li + li { margin-top: .85rem; }
+  h3 { color: var(--dark); margin: 1.55em 0 .45em; font-size: 1.17rem; line-height: 1.3; letter-spacing: -.02em; }
+  ul { list-style: none; padding-left: 1.05em; }
+  li { text-indent: -1.05em; }
+  footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  @media (max-width: 425px) {
+    .tools { padding: .85rem .9rem; }
+    button { min-width: 7.3rem; padding: .85rem .55rem; font-size: .83rem; }
+    #prompt { font-size: 1rem; }
+  }
+  @media print { .tools { position: static; } button, footer, .back { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="/"><span aria-hidden="true">←</span> Sofia culture calendar</a>
+    <h1>How this calendar is made</h1>
+    <p>Each week, an AI assistant checks Sofia’s programmes against the previous calendar and builds a fresh 60-day guide. The scan uses a directory of venues, from concert halls to student theatres.</p>
+    <p>Here’s a version of the prompt you can reuse. Paste it into an assistant with web access and file creation, then adjust the venues and event types to suit your taste.</p>
+  </div>
+</header>
+<main class="wrap">
+  <article aria-labelledby="prompt-title">
+    <div class="tools">
+      <h2 id="prompt-title">Weekly prompt</h2>
+      <button type="button" id="copy" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
+        <span aria-live="polite">Copy prompt</span>
+      </button>
+      <p id="help" role="status" hidden></p>
+    </div>
+    <div id="prompt">{{prompt}}</div>
+  </article>
+  <footer>
+    <a class="back" href="/"><span aria-hidden="true">←</span> Back to calendar</a>
+    <a class="plain" href="prompt.txt">Open as plain text</a>
+  </footer>
+</main>
+<script>
+  const copy = document.getElementById('copy');
+  const label = copy.querySelector('span');
+  const promptText = document.getElementById('prompt');
+  const help = document.getElementById('help');
+  let reset;
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    clearTimeout(reset);
+    help.hidden = true;
+    try {
+      await navigator.clipboard.writeText(promptText.textContent);
+      label.textContent = 'Copied!';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(promptText);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      help.textContent = 'Prompt selected. Use your device’s Copy command, or open the plain text below.';
+      help.hidden = false;
+    }
+    reset = setTimeout(() => { label.textContent = 'Copy prompt'; }, 2800);
+  });
+</script>
+</body>
+</html>
