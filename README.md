@@ -1,10 +1,10 @@
 # Sofia culture calendar
 
-The [calendar](https://georgilukanov.com/) is published by GitHub Pages. The [public prompt](https://georgilukanov.com/how/) is an adaptation for readers. The research process and its private files stay outside this repository.
+The [calendar](https://georgilukanov.com/) is published by GitHub Pages. The [public prompt](https://georgilukanov.com/how/) includes the research method, public source directory and dated venue checklist. Readers can download the [standalone Python script](https://georgilukanov.com/how/render_culture_calendar.py) to turn their own dated Markdown reports into interactive calendars.
 
 ## Weekly update
 
-Replace only `index.html` on `main` with the complete UTF-8 calendar. GitHub Actions adds the link to the generated homepage, renders `prompt.txt` into `how.html` and publishes the resulting pages and plain text. The original HTML can still be opened offline.
+Replace only `index.html` on `main` with the complete UTF-8 calendar. GitHub Actions adds the link to the generated homepage, renders `prompt.txt` into `how.html` and publishes the resulting pages, plain text and Python script. The original HTML can still be opened offline.
 
 An assistant with command-line access can publish output from the Sofia calendar renderer using Python 3.9+ and an authenticated [GitHub CLI](https://cli.github.com/). The account needs permission to update repository contents. Keep credentials out of prompts and files.
 
@@ -18,7 +18,7 @@ The command updates only the remote `index.html`, skips identical files, refuses
 
 ## Editing the site
 
-Edit `prompt.txt` for the public wording, `how.html` for the prompt page layout or `build.py` for link placement. Preview the generated site locally with Python.
+Edit `prompt.txt` for the public wording, `how.html` for the prompt page layout or `build.py` for link placement. The checklist is a dated starting point. Weekly uploads leave the prompt and script unchanged. Update these public files deliberately when the method changes. Keep venue check records, historical snapshots and private automation settings out of the repository. Preview the generated site locally with Python.
 
 ```sh
 python3 build.py _site
