@@ -72,10 +72,9 @@ def prompt_markup(prompt):
         else:
             sections[-1][1].append(block_markup(block))
     result = []
-    for i, (title, blocks) in enumerate(sections, 1):
-        opened = ' open' if i == 1 else ''
-        result.append(f'<details{opened}><summary><span aria-hidden="true">{i:02d}</span>'
-                      f'{html.escape(title)}</summary><div class="body">{"".join(blocks)}</div></details>')
+    for title, blocks in sections:
+        result.append(f'<details><summary>{html.escape(title)}</summary>'
+                      f'<div class="body">{"".join(blocks)}</div></details>')
     return '\n'.join(result)
 
 

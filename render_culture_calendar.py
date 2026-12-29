@@ -27,120 +27,111 @@ from urllib.parse import urlsplit
 
 CSS = """
 :root {
-  color-scheme: light;
-  --page: #f3f1ec;
-  --paper: #fffefa;
-  --ink: #263331;
-  --muted: #596964;
-  --accent: #145e54;
-  --accent-dark: #0c4038;
-  --rule: #e2e4dc;
-  --date: #274c45;
-  --focus: #a1692b;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  font-size: 16px;
-  scroll-behavior: smooth;
+  --ink: #193e34;
+  --text: #46594f;
+  --rust: #994425;
+  --rule: #c9cfc5;
+  --paper: #fcfaf3;
+  --serif: Georgia, "Times New Roman", serif;
+  font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding: 1rem;
 }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.65; }
-a { color: var(--accent); text-decoration-thickness: .075em; text-underline-offset: .2em; }
-a:hover { color: var(--accent-dark); }
-a:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.masthead { padding: clamp(2.2rem, 5vw, 4.7rem) max(1.2rem, calc((100% - 1220px)/2)); background: #e4e9e1; border-bottom: 1px solid #d5dfd3; }
-.masthead-inner { max-width: 980px; }
-.masthead h1 { margin: 0 0 .65rem; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 4.5rem); letter-spacing: -.045em; line-height: 1.07; color: #1d4037; }
-.masthead p { margin: .5rem 0 0; max-width: 80ch; font-size: .99rem; color: var(--muted); }
-.masthead p:first-of-type { font-size: clamp(1.04rem, 2vw, 1.25rem); color: var(--accent-dark); }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(1.2rem, 3vw, 2.8rem); max-width: 1280px; margin: auto; padding: 2rem clamp(1.15rem, 3vw, 2.65rem) 4rem; align-items: start; }
-main { min-width: 0; }
-.calendar-controls { margin: 0 0 1.65rem; padding: 1.12rem 1.25rem 1rem; background: #eaf0e8; border: 1px solid #d8e1d4; border-radius: .75rem; }
-.view-buttons { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .95rem; }
-.calendar-controls button { font: inherit; font-size: .88rem; font-weight: 650; color: var(--accent-dark); background: #fffefa; border: 1px solid #c8d6ca; padding: .5rem .85rem; border-radius: .35rem; cursor: pointer; }
-.calendar-controls button:hover { background: #dce7da; }
-.view-buttons button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
-.date-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .75rem; }
-.date-filters label { display: grid; gap: .28rem; min-width: 0; font-size: .84rem; font-weight: 650; color: var(--accent-dark); }
-.date-filters input { width: 100%; min-width: 0; padding: .48rem .6rem; font: inherit; font-size: .93rem; color: var(--ink); background: #fff; border: 1px solid #c8d6ca; border-radius: .35rem; }
-.calendar-status { color: var(--muted); font-size: .85rem; line-height: 1.45; margin: .8rem 0 0; }
-.calendar-empty { background: var(--paper); border: 1px solid #dde2d8; border-radius: .75rem; padding: 1.05rem 1.25rem; margin: 0 0 1.2rem; }
-.section-heading { color: #315349; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.2; margin: 0 0 1.2rem; letter-spacing: -.025em; }
-.venue { margin: 0 0 1.12rem; padding: 1.25rem 1.55rem .1rem; border: 1px solid #dde2d8; background: var(--paper); border-radius: .75rem; scroll-margin-top: 1rem; }
-.venue h3 { margin: 0 0 .45rem; color: #203d35; font-size: 1.28rem; font-weight: 675; line-height: 1.35; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.venue:target { border-color: #9fb7a6; box-shadow: 0 0 0 3px #dce5d8; }
-.event-list { padding: 0; margin: 0; list-style: none; }
-.event { padding: .8rem 0 .85rem; border-top: 1px solid var(--rule); font-size: .97rem; line-height: 1.62; overflow-wrap: anywhere; scroll-margin-top: 1.25rem; }
-.event:target { background: #eaf0e8; border-color: #9fb7a6; outline: 3px solid #eaf0e8; border-radius: .2rem; }
-.event-title { font-weight: 690; }
-.event-title a { color: var(--accent); text-decoration-thickness: 1px; }
-.event-dates { color: var(--date); font-weight: 700; font-variant-numeric: tabular-nums; }
-.event p, .note-list p { margin: .4rem 0; }
-.calendar-day { margin: 0 0 1.12rem; padding: 1.25rem 1.55rem .1rem; background: var(--paper); border: 1px solid #dde2d8; border-radius: .75rem; scroll-margin-top: 1rem; }
-.calendar-day h3 { margin: 0 0 .45rem; color: #203d35; font-size: 1.28rem; font-weight: 675; line-height: 1.35; letter-spacing: -.025em; }
-.occurrence-list { padding: 0; margin: 0; list-style: none; }
-.occurrence-entry { padding: .8rem 0 .85rem; border-top: 1px solid var(--rule); font-size: .97rem; line-height: 1.62; overflow-wrap: anywhere; }
-.occurrence-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .7rem; font-size: .86rem; margin-bottom: .22rem; }
-.occurrence-meta time { color: var(--date); font-size: .98rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.occurrence-note { color: var(--muted); }
-.occurrence-meta a { font-weight: 650; }
+* { box-sizing: border-box; }
+body { margin: auto; max-width: 77rem; padding: clamp(1.25rem, 3.3vw, 3rem) clamp(1rem, 4.9vw, 3rem) 4rem; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul { margin: 0; }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover, button:hover, summary:hover { color: var(--rust); }
+:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 [hidden] { display: none !important; }
-.document-section { margin: 3rem 0 0; padding: 1.5rem 1.55rem; background: var(--paper); border: 1px solid #dde2d8; border-radius: .75rem; scroll-margin-top: 1rem; }
-.document-section .section-heading { margin-bottom: 1.2rem; }
-.document-section h3 { color: #203d35; font-size: 1.2rem; margin: 1.55rem 0 .45rem; line-height: 1.4; }
+.masthead-inner { display: flex; flex-wrap: wrap; align-items: baseline; gap: .38rem 1rem; font-size: .875rem; font-weight: 550; }
+.masthead-inner > p { margin-left: auto; }
+h1, details { order: 1; width: 100%; }
+h1 { margin-top: .18em; font: 400 clamp(1.75rem, 9.2vw, 4.6rem)/1.1 var(--serif); letter-spacing: -.045em; }
+details { font-weight: 400; color: var(--text); font-size: clamp(.875rem, 1.6vw, 1rem); }
+summary { display: flex; gap: .65rem; width: fit-content; align-items: center; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details p { margin-top: .55rem; max-width: 76ch; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(.9rem, 2.4vw, 2rem); }
+.view-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(.85rem, 4vw, 1.8rem); border-bottom: 1px solid var(--rule); }
+button, input { color: inherit; background: transparent; font: inherit; min-height: 2.75rem; }
+button { border: 0; padding: 0; font-size: .96rem; cursor: pointer; }
+button[aria-pressed=true] { box-shadow: inset 0 -3px; font-weight: 700; }
+#dates { display: flex; align-items: center; gap: .5rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+#dates::after, summary::after { content: ''; width: .43rem; height: .43rem; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .1rem .23rem 0; }
+#dates[aria-expanded=true]::after, [open] summary::after { transform: rotate(225deg); margin-block: .2rem 0; }
+#find { display: none; }
+.date-filters { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; padding: .8rem 0; gap: .3rem 1rem; border-bottom: 1px solid var(--rule); }
+.date-filters label { min-width: 0; font-size: .875rem; font-weight: 600; }
+input { width: 100%; min-width: 0; padding: .4rem .55rem; border: 1px solid #87978b; border-radius: .25rem; font-size: 1rem; font-weight: 400; }
+input::placeholder { color: #57695e; }
+.date-filters input { margin-top: .25rem; }
+.date-filters button { text-decoration: underline; text-underline-offset: .2em; }
+.calendar-status, .search-status:not(:empty) { color: var(--text); margin-top: .6rem; font-size: .875rem; }
+.calendar-empty { margin: 1.5rem 0; }
+h3, .section-heading, .sidebar h2 { font: 400 clamp(1.55rem, 3vw, 2rem)/1.2 var(--serif); letter-spacing: -.03em; padding: .75em 0 .4em; border-bottom: 1px solid; }
+.venue, .calendar-day { margin-bottom: .85rem; }
+ul { padding: 0; list-style: none; }
+.event, .occurrence-entry { padding: .95rem 0; color: var(--text); }
+.event + .event, .occurrence-entry + .occurrence-entry { border-top: 1px solid var(--rule); }
+.event-title { display: block; font: bold clamp(1.25rem, 2vw, 1.42rem)/1.28 var(--serif); letter-spacing: -.015em; margin-bottom: .15rem; }
+.event-title a:not(:hover), .sidebar a:not(:hover) { text-decoration: none; }
+.event-dates, time { color: var(--rust); font-variant-numeric: tabular-nums; font-weight: 650; }
+.occurrence-entry { position: relative; padding-left: clamp(3.75rem, 16vw, 5rem); }
+.occurrence-meta { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-bottom: .25rem; font-size: .95rem; font-weight: 550; }
+.occurrence-meta a { text-decoration-color: var(--rule); }
+time[datetime*="T"] { position: absolute; top: .99rem; left: 0; font-size: clamp(1.06rem, 1.8vw, 1.2rem); }
+.occurrence-note { color: var(--rust); }
+.event:target, .venue:target h3 { background: #e5ebdf; }
+.document-section { margin: 2.5rem 0; }
+.document-section h3 { font-family: inherit; font-size: 1.15rem; font-weight: 650; border: none; }
 .document-section p { margin: .75rem 0; }
-.group-label { color: var(--accent-dark); margin-top: 1.2rem !important; }
-.note-list { margin: .55rem 0 .85rem; padding-left: 1.25rem; }
-.note-list li { padding: .22rem 0 .3rem .1rem; overflow-wrap: anywhere; }
-.note-list li::marker { color: #819890; }
-.sidebar { position: sticky; top: 1rem; align-self: start; max-height: calc(100dvh - 2rem); overflow: auto; padding: 1rem; background: #eaf0e8; border: 1px solid #d8e1d4; border-radius: .75rem; scrollbar-width: thin; }
-.sidebar h2, .mobile-nav summary { margin: 0 0 .85rem; font-weight: 700; font-size: 1.03rem; color: var(--accent-dark); }
-.section-links { display: grid; gap: .22rem; padding-bottom: .85rem; margin-bottom: .9rem; border-bottom: 1px solid #cdd9ce; }
-.section-links a { display: block; padding: .25rem .4rem; text-decoration: none; color: var(--accent-dark); font-size: .9rem; font-weight: 650; line-height: 1.4; border-radius: .3rem; }
-.venue-search { width: 100%; padding: .55rem .7rem; font: inherit; font-size: .88rem; color: var(--ink); background: #fff; border: 1px solid #c8d6ca; border-radius: .35rem; }
-.venue-search::placeholder { color: #71817a; }
-.venue-links { list-style: none; margin: .65rem 0 0; padding: 0; }
-.venue-links a { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; border-radius: .32rem; padding: .36rem .4rem; font-size: .86rem; line-height: 1.35; color: #31554a; text-decoration: none; }
-.section-links a:hover, .venue-links a:hover { background: #dce7da; color: var(--accent-dark); }
-.venue-links a span:first-child { overflow-wrap: anywhere; }
-.venue-count { color: #6a8175; font-variant-numeric: tabular-nums; font-size: .76rem; flex-shrink: 0; }
-.search-status { margin: .65rem .4rem .1rem; color: var(--muted); font-size: .79rem; line-height: 1.4; }
-.search-status:empty { margin: 0; }
-.search-results { list-style: none; margin: .1rem 0 .55rem .65rem; padding-left: .4rem; border-left: 1px solid #c8d6ca; }
-.search-results a { display: block; font-size: .82rem; padding: .33rem .4rem; color: #315349; overflow-wrap: anywhere; }
-.venue-links [hidden] { display: none; }
-.mobile-nav { display: none; }
-.back-top { display: inline-block; margin: 1.65rem 0 0; padding: .35rem .7rem; border: 1px solid #d5ddd1; border-radius: .38rem; font-weight: 650; font-size: .86rem; text-decoration: none; }
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; padding-top: 1.1rem; }
-  .sidebar { display: none; }
-  .mobile-nav { display: block; margin: 0 0 1.45rem; padding: .8rem 1rem; border: 1px solid #d8e1d4; background: #eaf0e8; border-radius: .6rem; }
-  .mobile-nav summary { margin: 0; cursor: pointer; }
-  .mobile-nav[open] summary { margin: 0 0 .85rem; }
-  .mobile-nav .venue-links { max-height: 45vh; overflow: auto; }
-  .venue-links a { padding: .5rem .35rem; }
+.note-list { padding-left: 1.2rem; list-style: disc; }
+.note-list li { padding: .25rem 0; }
+.note-list li::marker { color: var(--rust); }
+.sidebar { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; scrollbar-width: thin; padding: 0 .55rem .5rem; }
+.sidebar h2 { padding: 0 0 .5rem; font-size: 1.5rem; border: none; }
+.section-links { display: grid; padding: .7rem 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.sidebar a { display: flex; justify-content: space-between; gap: .7rem; font-size: .9rem; padding: .37rem 0; line-height: 1.38; }
+.venue-links > li + li { border-top: 1px solid #e1e3d9; }
+.venue-count { font-variant-numeric: tabular-nums; color: var(--text); }
+.search-results { padding-left: .75rem; margin-bottom: .65rem; border-left: 1px solid var(--rule); }
+.search-results a { font-size: .875rem; color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip:not(:focus) { position: absolute; clip-path: inset(50%); }
+@media (max-width: 56rem) {
+  .layout { display: block; }
+  #find { display: block; }
+  #find.active, #find[aria-expanded=true] { text-decoration: underline; text-underline-offset: .3em; }
+  .sidebar { display: none; position: static; padding: 1rem 0; overflow: visible; max-height: none; border-bottom: 1px solid var(--rule); }
+  .sidebar.open { display: block; }
+  .sidebar h2, .search-status { display: none; }
+  .venue-links { max-height: 40vh; overflow: auto; padding: 0 .3rem; }
+  .sidebar a { padding-block: .65rem; }
+  .masthead-inner { font-size: .8125rem; gap: .35rem .5rem; }
+  h1 { margin-top: .26em; }
 }
-@media (max-width: 520px) {
-  .venue, .calendar-day { padding: 1rem 1rem .1rem; border-radius: .55rem; }
-  .calendar-controls { padding: 1rem; }
-  .date-filters { grid-template-columns: 1fr 1fr; gap: .55rem; }
-  .date-filters button { justify-self: start; grid-column: 1 / -1; }
-  .document-section { padding: 1rem; border-radius: .55rem; }
-  .masthead { padding-top: 2.3rem; padding-bottom: 2.1rem; }
-  .venue h3 { font-size: 1.17rem; }
-  .event, .occurrence-entry { font-size: .95rem; }
+@media (max-width: 32rem) {
+  .date-filters { grid-template-columns: 1fr 1fr; gap: 0 .75rem; padding-bottom: 0; }
+  .date-filters button { grid-column: 1 / -1; justify-self: end; }
 }
-@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
+@media (max-width: 23rem) {
+  .view-buttons { column-gap: .65rem; }
+  button { font-size: .875rem; }
+  .masthead-inner > p { margin: 0; }
+}
+@media (max-width: 21rem) {
+  .date-filters { grid-template-columns: 1fr; gap: .35rem; }
+}
 @media print {
-  :root { font-size: 11pt; }
-  body { background: #fff; color: #000; }
-  .masthead { padding: 0 0 1rem; background: #fff; }
-  .masthead h1 { font-size: 24pt; }
-  .layout { display: block; padding: .9rem 0 0; }
-  .sidebar, .mobile-nav, .calendar-controls, .back-top, .skip-link { display: none; }
-  .venue, .calendar-day, .document-section { background: #fff; border: 0; border-radius: 0; padding: 0; margin: 1rem 0; }
-  .venue h3, .calendar-day h3, .document-section h3, .section-heading { break-after: avoid; }
-  .event, .occurrence-entry, .note-list li { break-inside: avoid; }
-  a { color: #234e44; }
+  :root { font-size: 11pt; background: white; }
+  body { padding: 0; }
+  .layout { display: block; }
+  .sidebar, .calendar-controls, .back-top, .skip, .masthead-inner > p { display: none !important; }
+  h1 { font-size: 24pt; }
+  h3, h2 { break-after: avoid; }
+  li { break-inside: avoid; }
 }
 """
 
@@ -204,26 +195,22 @@ const calendarVenues = new Map(
   })
 );
 
-const navigations = Array.from(document.querySelectorAll('[data-venue-navigation]'), navigation => {
-  const search = navigation.querySelector('input');
-  const status = navigation.querySelector('.search-status');
-  const venues = Array.from(navigation.querySelectorAll('.venue-links > li'), node => {
-    const venue = calendarVenues.get(node.querySelector('a').getAttribute('href').slice(1));
-    const results = document.createElement('ul');
-    results.className = 'search-results';
-    results.hidden = true;
-    node.append(results);
-    return { node, venue, results, count: node.querySelector('.venue-count') };
-  });
-  if (navigation.tagName === 'DETAILS') {
-    navigation.addEventListener('click', event => {
-      if (event.target.closest('a')) navigation.removeAttribute('open');
-    });
-  }
-  return { search, status, venues };
+const navigation = document.getElementById('navigation');
+const search = navigation.querySelector('input');
+const searchStatus = navigation.querySelector('.search-status');
+const venueLinks = Array.from(navigation.querySelectorAll('.venue-links > li'), node => {
+  const venue = calendarVenues.get(node.querySelector('a').getAttribute('href').slice(1));
+  const results = document.createElement('ul');
+  results.className = 'search-results';
+  results.hidden = true;
+  node.append(results);
+  return { node, venue, results, count: node.querySelector('.venue-count') };
 });
 
 const controls = document.querySelector('.calendar-controls');
+const dates = document.getElementById('dates');
+const fields = document.getElementById('date-fields');
+const find = document.getElementById('find');
 const startDate = document.getElementById('calendar-date-start');
 const endDate = document.getElementById('calendar-date-end');
 const status = document.getElementById('calendar-status');
@@ -234,24 +221,31 @@ const days = document.getElementById('calendar-days');
 const viewButtons = [...controls.querySelectorAll('[data-calendar-view]')];
 const windowStart = controls.dataset.windowStart;
 const windowEnd = controls.dataset.windowEnd;
-const formatDate = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+const dayHeading = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'
+});
+const shortDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', timeZone: 'UTC'
 });
 const sofiaDateFormatter = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Sofia'
 });
-let query = '';
 let view = 'venue';
 let defaultStart = '';
-
-function displayDate(value) {
-  return formatDate.format(new Date(value + 'T00:00:00Z'));
-}
 
 function todayInSofia() {
   const parts = Object.fromEntries(sofiaDateFormatter.formatToParts(new Date())
     .map(({ type, value }) => [type, value]));
   return parts.year + '-' + parts.month + '-' + parts.day;
+}
+
+// A 60-day window never repeats a month, even across New Year.
+function dateLabel(from, through) {
+  const last = shortDate.format(new Date(through));
+  if (from === through) return last;
+  const first = from.slice(0, 7) === through.slice(0, 7)
+    ? Number(from.slice(-2)) : shortDate.format(new Date(from));
+  return first + '–' + last;
 }
 
 function renderByDate() {
@@ -276,7 +270,7 @@ function renderByDate() {
       section.className = 'calendar-day';
       section.id = 'day-' + day;
       const heading = document.createElement('h3');
-      heading.textContent = displayDate(day);
+      heading.textContent = dayHeading.format(new Date(day));
       list = document.createElement('ul');
       list.className = 'occurrence-list';
       section.append(heading, list);
@@ -312,7 +306,9 @@ function renderByDate() {
       note.textContent = notes;
       meta.append(note);
     }
-    row.prepend(meta);
+    const title = row.querySelector('.event-title');
+    if (title) title.after(meta);
+    else row.prepend(meta);
     list.append(row);
   }
   days.replaceChildren(fragment);
@@ -328,48 +324,39 @@ function selectView(next) {
   applyFilters();
 }
 
-function updateNavigation(filterActive, showResults) {
-  for (const { status, venues } of navigations) {
-    let matchedEvents = 0;
-    let matchedVenues = 0;
-    for (const { node, venue, results, count } of venues) {
-      const events = venue.events.filter(event => event.visibleOccurrences.length);
-      node.hidden = filterActive && events.length === 0;
-      count.textContent = events.length;
-      count.setAttribute('aria-label', events.length + (filterActive ? ' matching listings' : ' listings'));
-      results.replaceChildren();
-      results.hidden = !showResults || node.hidden;
-      if (showResults && events.length) {
-        matchedVenues += 1;
-        matchedEvents += events.length;
-        for (const event of events) {
-          const item = document.createElement('li');
-          const link = document.createElement('a');
-          link.href = '#' + event.id;
-          link.textContent = event.title;
-          item.append(link);
-          results.append(item);
-        }
-      }
+function updateNavigation(showResults) {
+  for (const { node, venue, results, count } of venueLinks) {
+    const events = venue.events.filter(event => event.visibleOccurrences.length);
+    node.hidden = !events.length;
+    count.textContent = events.length;
+    count.setAttribute('aria-label', events.length + ' listings');
+    results.replaceChildren();
+    results.hidden = !showResults || node.hidden;
+    if (results.hidden) continue;
+    for (const event of events) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '#' + event.id;
+      link.textContent = event.title;
+      item.append(link);
+      results.append(item);
     }
-    status.textContent = !showResults ? ''
-      : matchedEvents === 0 ? 'No matching venues or events.'
-      : matchedEvents + (matchedEvents === 1 ? ' event at ' : ' events at ')
-        + matchedVenues + (matchedVenues === 1 ? ' venue.' : ' venues.');
   }
 }
 
 function applyFilters() {
-  const queries = queryTerms(query);
+  const queries = queryTerms(search.value);
   const explicitDates = Boolean(startDate.value || endDate.value);
   const showUpcoming = view === 'date' && !explicitDates;
   defaultStart = showUpcoming ? todayInSofia() : '';
   const from = defaultStart || startDate.value || endDate.value;
   const through = showUpcoming ? windowEnd : (endDate.value || startDate.value);
   const dateActive = Boolean(from);
-  const filterActive = dateActive || queries.length > 0;
   const reversed = explicitDates && from > through;
   const outside = dateActive && (through < windowStart || from > windowEnd);
+  dates.textContent = !explicitDates || reversed ? 'Dates' : dateLabel(from, through);
+  dates.setAttribute('aria-label', dates.textContent === 'Dates' ? 'Dates' : 'Dates, ' + dates.textContent);
+  find.classList.toggle('active', queries.length > 0);
   let occurrenceCount = 0;
   let listingCount = 0;
   let venueCount = 0;
@@ -396,38 +383,59 @@ function applyFilters() {
     if (venueMatches) venueCount += 1;
   }
 
-  let message = occurrenceCount + (occurrenceCount === 1 ? ' occurrence across ' : ' occurrences across ')
-    + listingCount + (listingCount === 1 ? ' listing at ' : ' listings at ')
-    + venueCount + (venueCount === 1 ? ' venue.' : ' venues.');
+  const total = (n, word) => n.toLocaleString('en-GB') + ' ' + word + (n === 1 ? '' : 's');
+  let message = [total(occurrenceCount, 'occurrence'), total(listingCount, 'listing'),
+    total(venueCount, 'venue')].join(' · ');
   if (reversed) {
     message = 'Choose an end date on or after the start date.';
   } else if (outside) {
     message = showUpcoming
-      ? 'No upcoming events in this report. Its coverage ended on ' + displayDate(windowEnd) + '.'
+      ? 'No upcoming events in this report. Its coverage ended on ' + windowEnd + '.'
       : 'The selected dates are outside this report’s coverage.';
   } else if (!occurrenceCount) {
     message = 'No matching scheduled events.';
   }
-  if (showUpcoming && !outside) {
-    message = 'From today (' + displayDate(defaultStart) + ') onwards. ' + message;
-  }
   if (explicitDates && !reversed && !outside && (from < windowStart || through > windowEnd)) {
     message += ' Dates outside the report’s coverage are excluded.';
   }
-  status.textContent = message;
+  status.textContent = queries.length ? message + ' · “' + search.value.trim() + '”' : message;
   empty.hidden = occurrenceCount > 0;
+  status.hidden = !occurrenceCount;
   empty.textContent = message;
-  updateNavigation(filterActive, explicitDates || queries.length > 0);
+  const showResults = explicitDates || queries.length > 0;
+  searchStatus.textContent = queries.length ? message : '';
+  updateNavigation(showResults);
   if (view === 'date') renderByDate();
 }
 
-for (const { search } of navigations) {
-  search.addEventListener('input', () => {
-    query = search.value;
-    for (const other of navigations) other.search.value = query;
-    applyFilters();
-  });
+function showSearch(open) {
+  navigation.classList.toggle('open', open);
+  find.setAttribute('aria-expanded', open);
+  if (open) search.focus();
 }
+find.onclick = () => showSearch(!navigation.classList.contains('open'));
+navigation.addEventListener('click', event => {
+  if (event.target.closest('a')) showSearch(false);
+});
+navigation.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && navigation.classList.contains('open')) {
+    event.preventDefault();
+    showSearch(false);
+    find.focus();
+  }
+});
+dates.onclick = event => {
+  fields.hidden = !fields.hidden;
+  dates.setAttribute('aria-expanded', !fields.hidden);
+  if (!fields.hidden && !event.detail) startDate.focus();
+};
+fields.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    dates.click();
+    dates.focus();
+  }
+});
+search.addEventListener('input', applyFilters);
 for (const input of [startDate, endDate]) input.addEventListener('input', applyFilters);
 for (const button of viewButtons) {
   button.addEventListener('click', () => selectView(button.dataset.calendarView));
@@ -545,12 +553,16 @@ def render_inline(text, event=False):
             if end != -1:
                 content = text[index + 2:end]
                 class_name = ''
-                if event and index == 0 and content.startswith('['):
+                is_title = event and index == 0 and content.startswith('[')
+                if is_title:
                     class_name = ' class="event-title"'
                 elif event and re.match(r'\d{4}-\d{2}-\d{2}\b', content):
                     class_name = ' class="event-dates"'
                 pieces.append(f'<strong{class_name}>{render_inline(content)}</strong>')
                 index = end + 2
+                # The event title now occupies its own line.
+                if is_title and text.startswith(' — ', index):
+                    index += 2
                 continue
         if text[index] == '[':
             link = parse_link(text, index)
@@ -720,7 +732,7 @@ def render_blocks(lines, event_anchor=None, group_labels=False):
             if event_anchor:
                 event_number += 1
                 identifier = html.escape(f'event-{event_anchor}-{event_number}', quote=True)
-                schedule = html.escape(json.dumps(listing_occurrences(value), ensure_ascii=False), quote=True)
+                schedule = html.escape(json.dumps(listing_occurrences(value), ensure_ascii=False, separators=(',', ':')), quote=True)
                 attributes = f' class="event" id="{identifier}" tabindex="-1" data-occurrences="{schedule}"'
             items.append(f'<li{attributes}>{render_inline(value, event=bool(event_anchor))}</li>')
         content.append(f'<ul class="{list_class}">\n' + '\n'.join(items) + '\n</ul>')
@@ -745,7 +757,7 @@ def render_blocks(lines, event_anchor=None, group_labels=False):
     return '\n'.join(content)
 
 
-def render_navigation(venues, other_sections, mobile=False):
+def render_navigation(venues, other_sections):
     links = ['<a href="#calendar">Full upcoming calendar</a>', '<a href="#chronological-calendar">Calendar by date</a>']
     links.extend(f'<a href="#{html.escape(anchor, quote=True)}">{render_inline(section.title)}</a>' for section, anchor in other_sections)
     section_links = '\n'.join(links)
@@ -754,31 +766,48 @@ def render_navigation(venues, other_sections, mobile=False):
         f'<span>{html.escape(venue.title)}</span><span class="venue-count" aria-label="{venue.count} listings">{venue.count}</span></a></li>'
         for venue in venues
     )
-    identifier = 'venue-search-mobile' if mobile else 'venue-search'
-    list_identifier = f'{identifier}-results'
-    navigation_content = f'''<div class="section-links">{section_links}</div>
-<label class="sr-only" for="{identifier}">Find a venue, event or organiser</label>
-<input id="{identifier}" class="venue-search" type="search" placeholder="Venue, event or organiser…" autocomplete="off" aria-controls="{list_identifier}">
-<p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
-<ul class="venue-links" id="{list_identifier}">{venue_links}</ul>'''
-    if mobile:
-        return f'<details class="mobile-nav" data-venue-navigation><summary>Search or jump to a section</summary><nav aria-label="Calendar navigation">{navigation_content}</nav></details>'
-    return f'<aside class="sidebar" data-venue-navigation><nav aria-label="Calendar navigation"><h2>Calendar navigation</h2>{navigation_content}</nav></aside>'
+    return f'''<nav class="sidebar" id="navigation" aria-label="Calendar navigation">
+<h2>Search</h2>
+<label class="sr-only" for="venue-search">Find a venue, event or organiser</label>
+<input id="venue-search" class="venue-search" type="search" placeholder="Venue, event or organiser…" autocomplete="off" aria-controls="venue-search-results">
+<p class="search-status"></p>
+<div class="section-links">{section_links}</div>
+<ul class="venue-links" id="venue-search-results">{venue_links}</ul>
+</nav>'''
 
 
 def render_controls(window_start, window_end):
     return f'''<section class="calendar-controls" aria-label="Calendar filters" data-window-start="{window_start}" data-window-end="{window_end}">
-<div class="view-buttons" role="group" aria-label="Calendar view">
-<button type="button" data-calendar-view="venue" aria-pressed="true" aria-controls="calendar">By venue</button>
+<div class="view-buttons">
 <button type="button" data-calendar-view="date" aria-pressed="false" aria-controls="chronological-calendar">By date</button>
+<button type="button" data-calendar-view="venue" aria-pressed="true" aria-controls="calendar">By venue</button>
+<button type="button" id="dates" aria-expanded="false" aria-controls="date-fields">Dates</button>
+<button type="button" id="find" aria-expanded="false" aria-controls="navigation">Search</button>
 </div>
-<div class="date-filters">
+<div class="date-filters" id="date-fields" hidden>
 <label for="calendar-date-start">Date<input type="date" id="calendar-date-start" min="{window_start}" max="{window_end}"></label>
 <label for="calendar-date-end">Through (optional)<input type="date" id="calendar-date-end" min="{window_start}" max="{window_end}"></label>
 <button type="button" id="calendar-clear-dates">Clear dates</button>
 </div>
 <p id="calendar-status" class="calendar-status" role="status" aria-live="polite" aria-atomic="true"></p>
 </section>'''
+
+
+def render_header(title, introduction, start, end):
+    """Keep the original report introduction available under the coverage dates."""
+    def short(day):
+        return date.fromisoformat(day).strftime('%d %b %Y').lstrip('0')
+
+    heading, separator, checked = title.partition(' · checked ')
+    if separator:
+        checked = re.sub(r'^(\d+ [a-zA-Z]{3})[a-z]+ (\d{4})$', r'\1 \2', checked)
+    return f'''<header class="masthead"><div class="masthead-inner">
+<span>{'Checked ' + html.escape(checked) if separator else ''}</span>
+<h1>{render_inline(heading)}</h1>
+<details><summary>{short(start)} – {short(end)} · Sofia time</summary>
+{render_blocks(introduction)}
+</details>
+</div></header>'''
 
 
 def render_calendar(source):
@@ -801,8 +830,6 @@ def render_calendar(source):
         f'{render_blocks(section.lines, group_labels=True)}</section>'
         for section, anchor in other_sections
     )
-    mobile_nav = render_navigation(venues, other_sections, mobile=True)
-    desktop_nav = render_navigation(venues, other_sections)
     result = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -812,28 +839,25 @@ def render_calendar(source):
 <style>{CSS}</style>
 </head>
 <body id="top">
-<header class="masthead"><div class="masthead-inner">
-<h1>{render_inline(title)}</h1>
-{render_blocks(introduction)}
-</div></header>
+<a class="skip" href="#events">Skip to events</a>
+{render_header(title, introduction, window_start, window_end)}
 <div class="layout">
-<main>
-{mobile_nav}
 {render_controls(window_start, window_end)}
-<p id="calendar-empty" class="calendar-empty" hidden></p>
+{render_navigation(venues, other_sections)}
+<main id="events" tabindex="-1">
+<p id="calendar-empty" class="calendar-empty" role="status" hidden></p>
 <section id="calendar" aria-labelledby="calendar-heading">
-<h2 id="calendar-heading" class="section-heading">Full upcoming calendar</h2>
+<h2 id="calendar-heading" class="sr-only">Full upcoming calendar</h2>
 {render_blocks(calendar_intro)}
 {venue_markup}
 </section>
 <section id="chronological-calendar" aria-labelledby="chronological-heading" hidden>
-<h2 id="chronological-heading" class="section-heading">Calendar by date</h2>
+<h2 id="chronological-heading" class="sr-only">Calendar by date</h2>
 <div id="calendar-days"></div>
 </section>
 {more_markup}
-<a class="back-top" href="#top">Back to top ↑</a>
+<a class="back-top" href="#top">Back to top</a>
 </main>
-{desktop_nav}
 </div>
 <script>{NAV_SCRIPT}</script>
 </body>
@@ -854,7 +878,7 @@ class CalendarHTMLParser(HTMLParser):
         self.event_schedules = []
         self.window = None
         self.list_items = 0
-        self.nav_venue_links = 0
+        self.nav_venue_links = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -866,7 +890,8 @@ class CalendarHTMLParser(HTMLParser):
                 self.source_links.append(href)
             elif href.startswith('#'):
                 self.local_links.append(href[1:])
-                self.nav_venue_links += int(href.startswith('#venue-'))
+                if href.startswith('#venue-'):
+                    self.nav_venue_links.append(href[1:])
         if tag == 'section' and attributes.get('class') == 'venue':
             self.venues += 1
         if tag == 'section' and attributes.get('class') == 'calendar-controls':
@@ -890,8 +915,8 @@ def validate_render(source, rendered, venues):
         raise ValueError('Rendered hyperlinks do not match the Markdown report.')
     if parser.venues != len(venues) or parser.events != sum(venue.count for venue in venues):
         raise ValueError('Rendered venues or listings do not match the Markdown calendar.')
-    if parser.nav_venue_links != 2 * len(venues):
-        raise ValueError('A venue is missing from one of the navigation menus.')
+    if parser.nav_venue_links != [venue.anchor for venue in venues]:
+        raise ValueError('The navigation menu does not match the venue list.')
     expected_event_anchors = [
         f'event-{venue.anchor}-{number}'
         for venue in venues for number in range(1, venue.count + 1)
@@ -911,7 +936,7 @@ def validate_render(source, rendered, venues):
     if len(parser.anchors) != len(set(parser.anchors)) or not set(parser.local_links) <= set(parser.anchors):
         raise ValueError('The internal navigation contains duplicate or missing anchors.')
     source_bullets = sum(line.startswith('- ') for line in source.splitlines())
-    navigation_items = 2 * len(venues)
+    navigation_items = len(venues)
     if parser.list_items != source_bullets + navigation_items:
         raise ValueError('Rendered bullet count does not match the Markdown report.')
     return parser

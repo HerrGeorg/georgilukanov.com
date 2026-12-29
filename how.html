@@ -7,109 +7,84 @@
 <title>How this calendar is made · Sofia culture calendar</title>
 <style>
   :root {
-    color-scheme: light;
-    --ink: #263331;
-    --muted: #4b625a;
-    --accent: #145e54;
-    --dark: #1d4037;
-    --rule: #d5dfd3;
-    --paper: #fffefa;
+    --ink: #193e34;
+    --text: #46594f;
+    --rust: #994425;
+    --rule: #c9cfc5;
+    --paper: #fcfaf3;
     --serif: Georgia, "Times New Roman", serif;
-    font: 100%/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    background: #f3f1ec;
+    font: 100%/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--paper);
     color: var(--ink);
+    scroll-padding-top: 5rem;
   }
   * { box-sizing: border-box; }
-  body, h1, h2, h3, p, ul { margin: 0; }
-  a { color: var(--accent); text-underline-offset: .2em; }
-  a:hover { color: var(--dark); }
-  :focus-visible { outline: 2px solid #a1692b; outline-offset: 4px; }
-  .wrap { width: min(100% - 2.25rem, 49rem); margin-inline: auto; }
-  header { background: #e4e9e1; border-bottom: 1px solid var(--rule); padding: clamp(1.5rem, 4vw, 3rem) 0; }
-  .back, .plain { font-size: .93rem; font-weight: 600; }
-  .back { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
-  .back:hover { text-decoration: underline; }
-  h1 { font: 400 clamp(2.4rem, 6vw, 3.8rem)/1.07 var(--serif); color: var(--dark); letter-spacing: -.045em; margin: .47em 0 .35em; text-wrap: balance; }
-  header p { max-width: 66ch; color: var(--muted); font-size: 1.08rem; }
-  .resources { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; margin-top: 1.2rem; }
-  .resources a { display: inline-flex; gap: .42rem; align-items: center; }
-  .instructions { margin: 0 0 1.4rem; max-width: 75ch; }
-  main { padding-block: clamp(1.15rem, 4vw, 2rem) 3rem; }
-  article { background: var(--paper); border: 1px solid var(--rule); border-radius: .75rem; --pad: clamp(1.1rem, 4vw, 2.3rem); }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; padding: 1rem var(--pad); background: var(--paper); border-radius: .75rem .75rem 0 0; border-bottom: 1px solid var(--rule); position: sticky; top: 0; }
-  h2 { font: 400 clamp(1.35rem, 4.8vw, 1.8rem)/1.1 var(--serif); color: var(--dark); letter-spacing: -.025em; }
-  button { display: inline-flex; gap: .45rem; align-items: center; justify-content: center; border: none; background: var(--accent); color: white; font-family: inherit; font-size: .9rem; line-height: 1.2; font-weight: 650; padding: .8rem .9rem; min-width: 9.1rem; border-radius: .4rem; cursor: pointer; }
-  button:hover { background: #0c4038; }
-  [hidden] { display: none; }
-  #help { width: 100%; color: var(--muted); font-size: .93rem; }
-  .tools { z-index: 1; }
-  #prompt { width: 100%; height: 11rem; font-size: 1rem; color: var(--ink); }
-  details { overflow-wrap: anywhere; scroll-margin-top: 6rem; }
-  details + details { border-top: 1px solid var(--rule); }
-  summary { display: flex; align-items: center; gap: 1rem; padding: 1.1rem var(--pad); color: var(--dark); list-style: none; cursor: pointer; font-size: 1.1rem; font-weight: 625; line-height: 1.4; }
+  body { max-width: 52rem; margin: auto; padding: clamp(1.25rem, 3.3vw, 3rem) clamp(1rem, 4.9vw, 2rem) 3rem; overflow-wrap: anywhere; }
+  a { color: var(--ink); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover, summary:hover { color: var(--rust); }
+  :focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+  .back, .resources, footer { font-size: .9rem; font-weight: 550; }
+  h1 { font: 400 clamp(1.65rem, 8vw, 3.85rem)/1.12 var(--serif); letter-spacing: -.042em; margin: .55em 0 .4em; }
+  p { color: var(--text); margin: 0; }
+  header p { font-size: clamp(1rem, 2.2vw, 1.12rem); max-width: 69ch; }
+  .resources, .tools, footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; }
+  .resources { margin: 1rem 0 .8rem; }
+  .tools { justify-content: space-between; gap: .5rem; padding: 1rem 0 .8rem; background: var(--paper); border-bottom: 1px solid; position: sticky; top: 0; z-index: 1; }
+  h2 { font: 400 clamp(1.4rem, 6vw, 2rem)/1.2 var(--serif); margin: 0; letter-spacing: -.03em; }
+  button { border: 0; background: var(--ink); color: var(--paper); font: inherit; font-size: .9rem; font-weight: 600; min-width: 7rem; min-height: 2.75rem; border-radius: .25rem; cursor: pointer; }
+  button:hover { background: #275b4e; }
+  #help { width: 100%; font-size: .93rem; }
+  #prompt { width: 100%; height: 9rem; font-size: 1rem; color: var(--ink); }
+  details { border-bottom: 1px solid var(--rule); }
+  summary { display: flex; align-items: center; gap: .8rem; padding: 1rem 0; list-style: none; cursor: pointer; font-size: clamp(1rem, 2vw, 1.1rem); font-weight: 600; }
   summary::-webkit-details-marker { display: none; }
-  summary:hover { background: #edf2eb; }
-  summary span { font: 500 .84rem/1.4 ui-monospace, monospace; color: var(--muted); }
-  summary::after { content: ''; width: .46rem; height: .46rem; flex-shrink: 0; margin: 0 .25rem .2rem auto; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  details[open] summary::after { transform: rotate(225deg); margin-block: .2rem 0; }
-  .body { padding: 0 var(--pad) 1.4rem; }
+  summary::after { content: ''; width: .47rem; height: .47rem; flex-shrink: 0; margin: 0 .3rem .2rem auto; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  [open] summary::after { transform: rotate(225deg); margin-block: .2rem 0; }
+  .body { padding-bottom: 1.4rem; color: var(--text); }
   .body > * { margin: 0; }
   .body > * + *, li + li { margin-top: .8rem; }
   .body h4:first-child { margin-top: 0; }
-  .body h4 { color: var(--dark); margin: 1.6rem 0 .55rem; font-size: 1.14rem; line-height: 1.3; }
-  ul, ol { padding-left: 1.6rem; }
-  li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .body h4 { color: var(--ink); margin: 1.6rem 0 .55rem; font-size: 1.14rem; }
+  ul, ol { padding-left: 1.5rem; }
+  li::marker { color: var(--rust); font-variant-numeric: tabular-nums; }
   details:last-child ol { padding-left: 2.25rem; }
-  code { font-family: ui-monospace, monospace; font-size: .91em; }
-  pre { white-space: pre-wrap; background: #eef2ea; padding: 1rem; border-radius: .4rem; }
+  code { font: .91em ui-monospace, monospace; }
+  pre { white-space: pre-wrap; padding: 1rem; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .95rem; }
   th, td { border-bottom: 1px solid var(--rule); padding: .55rem .3rem; vertical-align: top; text-align: left; }
   th:first-child { width: 38%; }
-  th { background: #edf2eb; color: var(--dark); }
-  footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.25rem; }
-  @media (max-width: 425px) {
-    .tools { padding: .85rem .9rem; }
-    button { min-width: 7.3rem; padding: .85rem .55rem; font-size: .83rem; }
-    summary { gap: .65rem; font-size: 1rem; }
-    .tools { gap: .35rem; }
-    h2 { font-size: 1.25rem; }
-    table { font-size: .88rem; }
-    th:first-child { width: 42%; }
-  }
+  th, pre { background: #f0efe6; color: var(--ink); }
+  .instructions { margin: 1.65rem 0; }
+  footer { justify-content: space-between; }
   @media print { .tools { position: static; } button, footer, .back { display: none; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <a class="back" href="/"><span aria-hidden="true">←</span> Sofia culture calendar</a>
-    <h1>How this calendar is made</h1>
-    <p>Each week, an AI assistant checks Sofia’s programmes against the previous calendar. The full prompt below includes the research rules, nine groups of sources and a checklist of 107 venues.</p>
-    <nav class="resources" aria-label="Calendar resources">
-      <a class="plain" href="render_culture_calendar.py" download="render_culture_calendar.py"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Python script</a>
-      <a class="plain" href="prompt.txt">Open prompt as plain text</a>
-    </nav>
-  </div>
+  <a class="back" href="/">Sofia culture calendar</a>
+  <h1>How this calendar is made</h1>
+  <p>Each week, an AI assistant checks Sofia’s programmes against the previous calendar. The full prompt below includes the research rules, nine groups of sources and a checklist of 107 venues.</p>
+  <nav class="resources" aria-label="Calendar resources">
+    <a href="render_culture_calendar.py" download="render_culture_calendar.py">Download Python script</a>
+    <a href="prompt.txt">Open prompt as plain text</a>
+  </nav>
 </header>
-<main class="wrap">
-  <p class="instructions"><strong>To run your own scan,</strong> copy the whole prompt into an assistant with web access, a working folder and Python 3.9 or later. The prompt links to the script that builds the calendar. Reuse the same folder each week so your assistant can check what changed.</p>
+<main>
   <article id="weekly-prompt" aria-labelledby="prompt-title">
     <div class="tools">
       <h2 id="prompt-title">Weekly prompt</h2>
-      <button type="button" id="copy" hidden>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
-        <span aria-live="polite">Copy prompt</span>
-      </button>
+      <button type="button" id="copy" hidden><span aria-live="polite">Copy prompt</span></button>
       <p id="help" role="status" hidden></p>
       <textarea readonly hidden id="prompt" aria-label="Full weekly prompt">{{original}}</textarea>
     </div>
     {{prompt}}
   </article>
-  <footer>
-    <a class="back" href="/"><span aria-hidden="true">←</span> Back to calendar</a>
-    <a class="plain" href="#weekly-prompt">Back to prompt ↑</a>
-  </footer>
+  <p class="instructions"><strong>To run your own scan,</strong> copy the whole prompt into an assistant with web access, a working folder and Python 3.9 or later. The prompt links to the script that builds the calendar. Reuse the same folder each week so your assistant can check what changed.</p>
 </main>
+<footer>
+  <a href="/">Back to calendar</a>
+  <a href="#weekly-prompt">Back to prompt</a>
+</footer>
 <script>
   const copy = document.getElementById('copy');
   const label = copy.querySelector('span');
