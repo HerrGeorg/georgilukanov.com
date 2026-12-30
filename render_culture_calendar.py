@@ -184,7 +184,7 @@ function matches(index, queries) {
 
 // Build one index before any filtering, including organiser and source details.
 const calendarVenues = new Map(
-  Array.from(document.querySelectorAll('#calendar .venue'), venue => {
+  Array.from(document.querySelectorAll('#by-venue .venue'), venue => {
     const title = venue.querySelector('h3').textContent.trim();
     const index = searchIndex(title);
     const events = Array.from(venue.querySelectorAll('.event'), event => ({
@@ -227,7 +227,7 @@ const startDate = document.getElementById('calendar-date-start');
 const endDate = document.getElementById('calendar-date-end');
 const status = document.getElementById('calendar-status');
 const empty = document.getElementById('calendar-empty');
-const venueView = document.getElementById('calendar');
+const venueView = document.getElementById('by-venue');
 const dateView = document.getElementById('chronological-calendar');
 const days = document.getElementById('calendar-days');
 const viewButtons = [...controls.querySelectorAll('[data-calendar-view]')];
@@ -242,7 +242,7 @@ const shortDate = new Intl.DateTimeFormat('en-GB', {
 const sofiaDateFormatter = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Sofia'
 });
-let view = 'venue';
+let view = 'date';
 let defaultStart = '';
 
 function todayInSofia() {
@@ -481,7 +481,13 @@ fields.addEventListener('keydown', event => {
 search.addEventListener('input', applyFilters);
 for (const input of [startDate, endDate]) input.addEventListener('input', applyFilters);
 for (const button of viewButtons) {
-  button.addEventListener('click', () => selectView(button.dataset.calendarView));
+  button.addEventListener('click', () => {
+    selectView(button.dataset.calendarView);
+    // A previous venue jump must not override the date view on refresh.
+    if (view === 'date' && isVenueLink(location.hash)) {
+      history.replaceState(history.state, '', location.href.split('#')[0]);
+    }
+  });
 }
 document.getElementById('calendar-clear-dates').addEventListener('click', () => {
   startDate.value = '';
@@ -495,16 +501,22 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshLocalDate();
 });
 setInterval(refreshLocalDate, 60000);
-document.addEventListener('click', event => {
-  const href = event.target.closest('a')?.getAttribute('href') || '';
-  if (href === '#calendar' || href.startsWith('#venue-') || href.startsWith('#event-venue-')) {
+function isVenueLink(hash) {
+  return /^#(?:by-venue$|venue-|event-venue-)/.test(hash);
+}
+function followCalendarLink(hash) {
+  if (isVenueLink(hash)) {
     if (view !== 'venue') selectView('venue');
-  } else if (href === '#chronological-calendar' && view !== 'date') {
-    selectView('date');
+  } else if (!hash || hash === '#calendar' || hash === '#chronological-calendar') {
+    if (view !== 'date') selectView('date');
   }
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) followCalendarLink(link.hash);
 });
-const startsAtVenue = /^#(?:calendar$|venue-|event-venue-)/.test(window.location.hash);
-selectView(startsAtVenue ? 'venue' : 'date');
+window.addEventListener('hashchange', () => followCalendarLink(location.hash));
+selectView(isVenueLink(location.hash) ? 'venue' : 'date');
 """
 
 
@@ -801,7 +813,7 @@ def render_blocks(lines, event_anchor=None, group_labels=False):
 
 
 def render_navigation(venues, other_sections):
-    links = ['<a href="#calendar">Full upcoming calendar</a>', '<a href="#chronological-calendar">Calendar by date</a>']
+    links = ['<a href="#chronological-calendar">Calendar by date</a>', '<a href="#by-venue">Calendar by venue</a>']
     links.extend(f'<a href="#{html.escape(anchor, quote=True)}">{render_inline(section.title)}</a>' for section, anchor in other_sections)
     section_links = '\n'.join(links)
     venue_links = '\n'.join(
@@ -829,8 +841,8 @@ def render_navigation(venues, other_sections):
 def render_controls(window_start, window_end):
     return f'''<section class="calendar-controls" aria-label="Calendar filters" data-window-start="{window_start}" data-window-end="{window_end}">
 <div class="view-buttons">
-<button type="button" data-calendar-view="date" aria-pressed="false" aria-controls="chronological-calendar">By date</button>
-<button type="button" data-calendar-view="venue" aria-pressed="true" aria-controls="calendar">By venue</button>
+<button type="button" data-calendar-view="date" aria-pressed="true" aria-controls="chronological-calendar">By date</button>
+<button type="button" data-calendar-view="venue" aria-pressed="false" aria-controls="by-venue">By venue</button>
 <button type="button" id="dates" aria-expanded="false" aria-controls="date-fields">Dates</button>
 <button type="button" id="find" aria-expanded="false" aria-controls="navigation">Search</button>
 </div>
@@ -888,23 +900,28 @@ def render_calendar(source):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <style>{CSS}</style>
+<noscript><style>
+#by-venue {{ display: block !important; }}
+.calendar-controls, .sidebar, #chronological-calendar {{ display: none; }}
+.layout {{ display: block; }}
+</style></noscript>
 </head>
 <body id="top">
 <a class="skip" href="#events">Skip to events</a>
 {render_header(title, introduction, window_start, window_end)}
-<div class="layout">
+<div class="layout" id="calendar">
 {render_controls(window_start, window_end)}
 {render_navigation(venues, other_sections)}
 <main id="events" tabindex="-1">
 <p id="calendar-empty" class="calendar-empty" role="status" hidden></p>
-<section id="calendar" aria-labelledby="calendar-heading">
-<h2 id="calendar-heading" class="sr-only">Full upcoming calendar</h2>
-{render_blocks(calendar_intro)}
-{venue_markup}
-</section>
-<section id="chronological-calendar" aria-labelledby="chronological-heading" hidden>
+<section id="chronological-calendar" aria-labelledby="chronological-heading">
 <h2 id="chronological-heading" class="sr-only">Calendar by date</h2>
 <div id="calendar-days"></div>
+</section>
+<section id="by-venue" aria-labelledby="calendar-heading" hidden>
+<h2 id="calendar-heading" class="sr-only">Calendar by venue</h2>
+{render_blocks(calendar_intro)}
+{venue_markup}
 </section>
 {more_markup}
 <a class="back-top" href="#top">Back to top</a>
