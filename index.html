@@ -2596,6 +2596,10 @@ function matches(index, queries) {
   return queries.some(terms => terms.every(term => index.includes(term)));
 }
 
+function compareOccurrences(a, b) {
+  return a.date.localeCompare(b.date) || (a.time || '99:99').localeCompare(b.time || '99:99');
+}
+
 // Build one index before any filtering, including organiser and source details.
 const calendarVenues = new Map(
   Array.from(document.querySelectorAll('#by-venue .venue'), venue => {
@@ -2608,7 +2612,7 @@ const calendarVenues = new Map(
       index: index + ' ' + searchIndex(event.textContent),
       dateBlock: event.querySelector('.event-dates'),
       dateText: event.querySelector('.event-dates').textContent,
-      occurrences: JSON.parse(event.dataset.occurrences)
+      occurrences: JSON.parse(event.dataset.occurrences).sort(compareOccurrences)
     }));
     return [venue.id, { node: venue, title, events }];
   })
@@ -2683,8 +2687,7 @@ function renderByDate() {
       }
     }
   }
-  occurrences.sort((a, b) => a.occurrence.date.localeCompare(b.occurrence.date)
-    || (a.occurrence.time || '99:99').localeCompare(b.occurrence.time || '99:99'));
+  occurrences.sort((a, b) => compareOccurrences(a.occurrence, b.occurrence));
 
   const fragment = document.createDocumentFragment();
   let day = '';
@@ -2772,6 +2775,24 @@ function chooseOrder(direction) {
 byName.onclick = () => chooseOrder(0);
 byCount.onclick = () => chooseOrder(countOrder < 0 ? 1 : -1);
 
+function orderEvents(venue) {
+  if (venue.matches.length < 2) return;
+  // Filtering preserves schedule order. Ties keep the original report order.
+  venue.matches.sort((a, b) => compareOccurrences(a.visibleOccurrences[0], b.visibleOccurrences[0]));
+
+  // A venue can span several lists. Mark only the rows that need to move,
+  // then put the original elements back in those slots with their links intact.
+  const rows = venue.node.querySelectorAll('.event:not([hidden])');
+  const moves = [];
+  venue.matches.forEach(({ node }, i) => {
+    if (rows[i] === node) return;
+    const slot = document.createComment('');
+    rows[i].replaceWith(slot);
+    moves.push([slot, node]);
+  });
+  for (const [slot, node] of moves) slot.replaceWith(node);
+}
+
 function updateNavigation(showResults) {
   for (const { node, venue, results, count } of venueLinks) {
     const events = venue.matches;
@@ -2833,6 +2854,7 @@ function applyFilters(change) {
           + (event.dateText.endsWith('.') ? '.' : '')
         : event.dateText;
     }
+    orderEvents(venue);
     venue.node.hidden = !venue.matches.length;
     if (venue.matches.length) venueCount += 1;
   }
