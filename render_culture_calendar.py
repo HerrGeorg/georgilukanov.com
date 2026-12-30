@@ -60,7 +60,7 @@ button { border: 0; padding: 0; font-size: .96rem; cursor: pointer; }
 button[aria-pressed=true] { box-shadow: inset 0 -3px; font-weight: 700; }
 #dates { display: flex; align-items: center; gap: .5rem; margin-left: auto; font-variant-numeric: tabular-nums; }
 #dates::after, summary::after { content: ''; width: .43rem; height: .43rem; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .1rem .23rem 0; }
-#dates[aria-expanded=true]::after, [open] summary::after { transform: rotate(225deg); margin-block: .2rem 0; }
+#dates[aria-expanded=true]::after, [open] > summary::after { transform: rotate(225deg); margin-block: .2rem 0; }
 #find { display: none; }
 .date-filters { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; padding: .8rem 0; gap: .3rem 1rem; border-bottom: 1px solid var(--rule); }
 .date-filters label { min-width: 0; font-size: .875rem; font-weight: 600; }
@@ -75,13 +75,41 @@ h3, .section-heading, .sidebar h2 { font: 400 clamp(1.55rem, 3vw, 2rem)/1.2 var(
 ul { padding: 0; list-style: none; }
 .event, .occurrence-entry { padding: .95rem 0; color: var(--text); }
 .event + .event, .occurrence-entry + .occurrence-entry { border-top: 1px solid var(--rule); }
+.event { display: grid; grid-template-columns: 10.1rem minmax(0, 1fr); gap: .45rem 1.15rem; }
+.event-dates { font-size: .97rem; }
+.slot { display: block; }
+.slot time { display: grid; grid-template-columns: 6.35rem auto; line-height: 1.7; white-space: nowrap; }
+.slot small { display: block; font-size: .875rem; line-height: 1.35; margin: 0 0 .35rem; }
+.slot .unknown { grid-column: 1 / -1; line-height: 1.35; font-size: .875rem; }
+.event-info { font-size: .925rem; font-weight: 600; color: var(--ink); }
+.premise { margin-top: .22rem; }
+.event-more { margin-top: .15rem; font-size: .925rem; }
+.event-more summary { min-height: 2rem; color: var(--ink); font-weight: 600; }
+.event-more dl { display: grid; grid-template-columns: fit-content(32%) 1fr; gap: .24rem .9rem; margin: .25rem 0 .3rem; }
+.event-more dt { color: var(--ink); font-weight: 600; }
+.event-more dd { margin: 0; }
+.event:has(.event-more), .occurrence-entry:has(.event-more) { padding-bottom: .48rem; }
+.venue h3 { padding: .3em 0 0; }
+.venue-toggle { width: 100%; display: flex; align-items: center; gap: .75rem; text-align: left; padding: .4em 0; font: inherit; letter-spacing: inherit; }
+.venue-toggle span { margin-left: auto; font: 500 .9rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; letter-spacing: normal; color: var(--text); white-space: nowrap; }
+.venue-toggle::after { content: ''; width: .48rem; height: .48rem; border: solid; border-width: 0 1.5px 1.5px 0; flex: none; transform: rotate(45deg); margin: 0 .22rem .2rem 0; }
+.venue-toggle[aria-expanded=true]::after { transform: rotate(225deg); margin-block: .2rem 0; }
+.status-row { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .85rem; }
+#toggle-venues { margin-left: auto; font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+@media (pointer:coarse) { .event-more summary { min-height: 2.75rem; } }
+@media (max-width: 36rem) {
+  .event { grid-template-columns: 1fr; }
+  .slot { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .8rem; }
+  .slot small { margin: 0; }
+}
 .event-title { display: block; font: bold clamp(1.25rem, 2vw, 1.42rem)/1.28 var(--serif); letter-spacing: -.015em; margin-bottom: .15rem; }
 .event-title a:not(:hover), .sidebar a:not(:hover) { text-decoration: none; }
 .event-dates, time { color: var(--rust); font-variant-numeric: tabular-nums; font-weight: 650; }
 .occurrence-entry { position: relative; padding-left: clamp(3.75rem, 16vw, 5rem); }
 .occurrence-meta { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-bottom: .25rem; font-size: .95rem; font-weight: 550; }
 .occurrence-meta a { text-decoration-color: var(--rule); }
-time[datetime*="T"] { position: absolute; top: .99rem; left: 0; font-size: clamp(1.06rem, 1.8vw, 1.2rem); }
+.occurrence-meta time[datetime*="T"] { position: absolute; top: .99rem; left: 0; font-size: clamp(1.06rem, 1.8vw, 1.2rem); }
+.occurrence-entry:has(time:not([datetime*="T"])) { padding-left: 0; }
 .occurrence-note { color: var(--rust); }
 .event:target, .venue:target h3 { background: #e5ebdf; }
 .document-section { margin: 2.5rem 0; }
@@ -133,7 +161,7 @@ time[datetime*="T"] { position: absolute; top: .99rem; left: 0; font-size: clamp
   :root { font-size: 11pt; background: white; }
   body { padding: 0; }
   .layout { display: block; }
-  .sidebar, .calendar-controls, .back-top, .skip, .masthead-inner > p { display: none !important; }
+  .sidebar, .calendar-controls, .back-top, .skip, .masthead-inner > p, .venue-toggle::after { display: none !important; }
   h1 { font-size: 24pt; }
   h3, h2 { break-after: avoid; }
   li { break-inside: avoid; }
@@ -186,21 +214,59 @@ function compareOccurrences(a, b) {
   return a.date.localeCompare(b.date) || (a.time || '99:99').localeCompare(b.time || '99:99');
 }
 
+// Recompute shared facts from the matching performances, never from a previous filter.
+function showFacts(copy, entries, shared, venueView) {
+  if (!shared) return;
+  const facts = {...shared};
+  for (const key of ['price', 'duration', 'language', 'subtitles', 'access']) {
+    const value = entries[0].facts[key];
+    if (value && entries.every(entry => entry.facts[key] === value)) facts[key] = value;
+  }
+  copy.querySelector('.event-info').textContent = ['type', 'price', 'duration', 'language', 'subtitles', 'access']
+    .map(key => facts[key]).filter(Boolean).join(' · ');
+  if (venueView) for (const entry of entries) {
+    const small = entry.slot.querySelector('small');
+    if (!small) continue;
+    const different = Object.keys(entry.facts).filter(key => !facts[key]).map(key => entry.facts[key]);
+    small.textContent = [...different, ...entry.annotations].join(' · ');
+    small.hidden = !small.textContent;
+  }
+}
+
 // Build one index before any filtering, including organiser and source details.
 const calendarVenues = new Map(
   Array.from(document.querySelectorAll('#by-venue .venue'), venue => {
-    const title = venue.querySelector('h3').textContent.trim();
+    const header = venue.querySelector('h3');
+    const title = header.textContent.trim();
     const index = searchIndex(title);
-    const events = Array.from(venue.querySelectorAll('.event'), event => ({
-      id: event.id,
-      node: event,
-      title: (event.querySelector('.event-title') || event).textContent.trim(),
-      index: index + ' ' + searchIndex(event.textContent),
-      dateBlock: event.querySelector('.event-dates'),
-      dateText: event.querySelector('.event-dates').textContent,
-      occurrences: JSON.parse(event.dataset.occurrences).sort(compareOccurrences)
-    }));
-    return [venue.id, { node: venue, title, events }];
+    const events = Array.from(venue.querySelectorAll('.event'), node => {
+      const copy = node.querySelector('.event-copy');
+      const schedule = node.querySelector('.event-dates');
+      const slots = [...schedule.children];
+      const occurrences = JSON.parse(node.dataset.occurrences);
+      occurrences.forEach((entry, i) => {
+        entry.slot = slots[i];
+        if (slots[i].dataset.notes) Object.assign(entry, JSON.parse(slots[i].dataset.notes));
+        entry.index = searchIndex(entry.label + ' ' + slots[i].textContent);
+      });
+      occurrences.sort(compareOccurrences);
+      schedule.replaceChildren(...occurrences.map(entry => entry.slot));
+      const terms = [...copy.querySelectorAll('.event-title,p,dt,dd')].map(el => el.textContent);
+      const shared = copy.querySelector('[data-facts]')?.dataset.facts;
+      return { id: node.id, node, copy, occurrences, shared: shared && JSON.parse(shared),
+        title: (copy.querySelector('.event-title') || copy).textContent.trim(),
+        index: index + ' ' + searchIndex(terms.join(' ')) };
+    });
+    const panel = venue.querySelector('.programme');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'venue-toggle';
+    toggle.setAttribute('aria-controls', panel.id);
+    toggle.setAttribute('aria-expanded', 'true');
+    const count = document.createElement('span');
+    toggle.append(title + ' ', count);
+    header.replaceChildren(toggle);
+    return [venue.id, { node: venue, title, events, panel, toggle, count }];
   })
 );
 
@@ -248,6 +314,31 @@ const sofiaDateFormatter = new Intl.DateTimeFormat('en-CA', {
 });
 let view = 'date';
 let defaultStart = '';
+const toggleVenues = document.getElementById('toggle-venues');
+const groups = [...calendarVenues.values()];
+let searchFolds;
+let lastSearch = '';
+
+function fold(group, closed) {
+  group.panel.hidden = closed;
+  group.toggle.setAttribute('aria-expanded', String(!closed));
+}
+function updateFolds() {
+  toggleVenues.hidden = view !== 'venue' || !groups.some(group => !group.node.hidden);
+  toggleVenues.textContent = groups.some(group => !group.node.hidden && !group.panel.hidden)
+    ? 'Collapse all' : 'Expand all';
+}
+for (const group of groups) {
+  group.toggle.onclick = () => {
+    fold(group, !group.panel.hidden);
+    updateFolds();
+  };
+}
+toggleVenues.onclick = () => {
+  const close = groups.some(group => !group.node.hidden && !group.panel.hidden);
+  for (const group of groups) if (!group.node.hidden) fold(group, close);
+  updateFolds();
+};
 
 function todayInSofia() {
   const parts = Object.fromEntries(sofiaDateFormatter.formatToParts(new Date())
@@ -293,13 +384,13 @@ function renderByDate() {
     }
 
     // Keep the original title link, all source links and descriptive details.
-    const row = event.node.cloneNode(true);
+    const row = document.createElement('li');
     row.className = 'occurrence-entry';
-    row.removeAttribute('id');
-    row.removeAttribute('tabindex');
-    row.removeAttribute('data-occurrences');
-    row.removeAttribute('hidden');
-    row.querySelector('.event-dates').remove();
+    const copy = event.copy.cloneNode(true);
+    showFacts(copy, [occurrence], event.shared, false);
+    const details = copy.querySelector('details');
+    if (details) details.open = false;
+    row.append(copy);
     for (const link of row.querySelectorAll('[data-source-link]')) {
       link.removeAttribute('data-source-link');
       link.setAttribute('data-occurrence-source-link', '');
@@ -314,7 +405,7 @@ function renderByDate() {
     venueLink.href = '#' + venue.node.id;
     venueLink.textContent = venue.title;
     meta.append(start, venueLink);
-    const notes = occurrence.notes.replace(/^\(time unpublished\)$/i, '');
+    const notes = occurrence.annotations?.join(' · ') ?? occurrence.slot.querySelector('small')?.textContent;
     if (notes) {
       const note = document.createElement('span');
       note.className = 'occurrence-note';
@@ -323,7 +414,7 @@ function renderByDate() {
     }
     const title = row.querySelector('.event-title');
     if (title) title.after(meta);
-    else row.prepend(meta);
+    else copy.prepend(meta);
     list.append(row);
   }
   days.replaceChildren(fragment);
@@ -402,6 +493,14 @@ function updateNavigation(showResults) {
 
 function applyFilters(change) {
   const queries = queryTerms(search.value);
+  if (queries.length && !searchFolds) {
+    searchFolds = groups.map(group => group.panel.hidden);
+  } else if (!queries.length && searchFolds) {
+    groups.forEach((group, i) => fold(group, searchFolds[i]));
+    searchFolds = undefined;
+  }
+  const revealResults = queries.length && lastSearch !== search.value;
+  lastSearch = search.value;
   const explicitDates = Boolean(startDate.value || endDate.value);
   defaultStart = explicitDates ? '' : todayInSofia();
   const from = defaultStart || startDate.value || endDate.value;
@@ -426,22 +525,25 @@ function applyFilters(change) {
     venue.matches = [];
     for (const event of venue.events) {
       const textMatches = !queries.length || matches(event.index, queries);
-      event.visibleOccurrences = textMatches && !reversed && !outside
-        ? event.occurrences.filter(occurrence => occurrence.date >= from && occurrence.date <= through)
-        : [];
+      event.visibleOccurrences = event.occurrences.filter(occurrence => {
+        const visible = !reversed && !outside && occurrence.date >= from && occurrence.date <= through
+          && (textMatches || matches(event.index + ' ' + occurrence.index, queries));
+        if (occurrence.slot.hidden === visible) occurrence.slot.hidden = !visible;
+        return visible;
+      });
       event.node.hidden = event.visibleOccurrences.length === 0;
       if (!event.node.hidden) {
+        showFacts(event.copy, event.visibleOccurrences, event.shared, true);
         venue.matches.push(event);
         occurrenceCount += event.visibleOccurrences.length;
         listingCount += 1;
       }
-      event.dateBlock.textContent = event.visibleOccurrences.length
-        ? event.visibleOccurrences.map(occurrence => occurrence.label).join(' · ')
-          + (event.dateText.endsWith('.') ? '.' : '')
-        : event.dateText;
     }
     orderEvents(venue);
+    const newlyVisible = venue.node.hidden && venue.matches.length;
     venue.node.hidden = !venue.matches.length;
+    if (revealResults || (queries.length && newlyVisible)) fold(venue, false);
+    venue.count.textContent = venue.matches.length + (venue.matches.length === 1 ? ' event' : ' events');
     if (venue.matches.length) venueCount += 1;
   }
 
@@ -468,6 +570,7 @@ function applyFilters(change) {
   const showResults = explicitDates || queries.length > 0;
   searchStatus.textContent = queries.length ? message : '';
   updateNavigation(showResults);
+  updateFolds();
   if (view === 'date') renderByDate();
 }
 
@@ -527,6 +630,14 @@ function isVenueLink(hash) {
 function followCalendarLink(hash) {
   if (isVenueLink(hash)) {
     if (view !== 'venue') selectView('venue');
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    const venue = calendarVenues.get(target?.closest('.venue')?.id);
+    if (venue && !venue.node.hidden) {
+      fold(venue, false);
+      updateFolds();
+    }
   } else if (!hash || hash === '#calendar' || hash === '#chronological-calendar') {
     if (view !== 'date') selectView('date');
   }
@@ -536,7 +647,8 @@ document.addEventListener('click', event => {
   if (link) followCalendarLink(link.hash);
 });
 window.addEventListener('hashchange', () => followCalendarLink(location.hash));
-selectView(isVenueLink(location.hash) ? 'venue' : 'date');
+if (isVenueLink(location.hash)) followCalendarLink(location.hash);
+else selectView('date');
 """
 
 
@@ -740,6 +852,96 @@ def listing_occurrences(value):
     return occurrences
 
 
+FACTS = ('Type', 'Price', 'Duration', 'Language', 'Subtitles', 'Access')
+
+
+def schedule_markup(occurrences, shared=None, varying=False):
+    """Keep each occurrence and its exceptions together, even without JavaScript."""
+    rows = []
+    for item in occurrences:
+        day = date.fromisoformat(item['date'])
+        label = f"{day.strftime('%a')} {day.day} {day.strftime('%b')}"
+        when = item['date']
+        if item['time']:
+            when += 'T' + item['time']
+            clock = '<b>' + item['time'] + '</b>'
+        else:
+            clock = '<b class="unknown">Time unpublished</b>'
+        annotations, facts = [], {}
+        for text in re.findall(r'\(([^()]+)\)', item['notes']):
+            if text.casefold() == 'time unpublished':
+                continue
+            key, sep, body = text.partition('=')
+            if shared is not None and sep:
+                body = body.strip()
+                if not body:
+                    raise ValueError(f'Empty showtime field: {text}')
+                key = key.strip().lower()
+                if key == 'note':
+                    text = body
+                elif key.capitalize() in FACTS[1:] and key not in facts and key not in shared:
+                    facts[key] = body + (' subtitles' if key == 'subtitles' else '')
+                    continue
+                else:
+                    raise ValueError(f'Unknown or repeated showtime field: {text}')
+            annotations.append(text[0].upper() + text[1:])
+        attr = ''
+        if varying:
+            data = json.dumps(dict(facts=facts, annotations=annotations), ensure_ascii=False, separators=(',', ':'))
+            attr = f' data-notes="{html.escape(data, quote=True)}"'
+        notes = [*facts.values(), *annotations]
+        note = '<small>' + html.escape(' · '.join(notes)) + '</small>' if notes else ''
+        rows.append(f'<span class="slot"{attr}><time datetime="{when}">{label} {clock}</time>{note}</span>')
+    return '<div class="event-dates">' + ''.join(rows) + '</div>'
+
+
+def labelled_fields(value):
+    fields = {}
+    if value:
+        for part in value.split(' | '):
+            name, sep, body = part.partition('=')
+            if not sep or not name.strip() or not body.strip() or name.strip() in fields:
+                raise ValueError(f'Invalid or repeated event field: {part[:90]}')
+            fields[name.strip()] = body.strip()
+    return fields
+
+
+def render_listing(value, occurrences):
+    before, after = re.split(r'\*\*\d{4}-\d{2}-\d{2}\b[^\n]*?\*\*', value, maxsplit=1)
+    title = re.match(r'\*\*\[.*?\]\(.*?\)\*\*', before)
+    heading = render_inline(title[0], event=True) if title else ''
+    context = before[title.end():] if title else before
+    context = context.strip().removeprefix('— ').strip()
+    after = after.strip()
+    if context.startswith('Type='):
+        fields = labelled_fields(context)
+        facts = {name.lower(): fields.pop(name) + (' subtitles' if name == 'Subtitles' else '')
+                 for name in FACTS if name in fields}
+        varying = any(re.search(r'\(\s*(?:price|duration|language|subtitles|access)\s*=', item['notes'], re.I)
+                      for item in occurrences)
+        schedule = schedule_markup(occurrences, facts, varying)
+        attr = ''
+        if varying:
+            encoded = json.dumps(facts, ensure_ascii=False, separators=(',', ':'))
+            attr = f' data-facts="{html.escape(encoded, quote=True)}"'
+        info = f'<p class="event-info"{attr}>' + html.escape(' · '.join(facts.values())) + '</p>'
+        if 'About' in fields:
+            info += '<p class="premise">' + render_inline(fields.pop('About')) + '</p>'
+        if fields:
+            raise ValueError('Unknown public event fields: ' + ', '.join(fields))
+        details = labelled_fields(after)
+    else:
+        # Older reports mix descriptions and credits. Preserve the wording and links.
+        schedule = schedule_markup(occurrences)
+        info = '<p>' + render_inline(context) + '</p>' if context else ''
+        details = {'Notes': after} if after else {}
+    if details:
+        notes = ''.join(f'<dt>{html.escape(key)}</dt><dd>{render_inline(text)}</dd>'
+                        for key, text in details.items())
+        info += f'<details class="event-more"><summary>Details</summary><dl>{notes}</dl></details>'
+    return schedule + f'<div class="event-copy">{heading}{info}</div>'
+
+
 def report_coverage(introduction, schedules):
     """Read the report's inclusive window, checking every scheduled date."""
     dates = [occurrence['date'] for schedule in schedules for occurrence in schedule]
@@ -807,13 +1009,19 @@ def render_blocks(lines, event_anchor=None, group_labels=False):
             if event_anchor:
                 event_number += 1
                 identifier = html.escape(f'event-{event_anchor}-{event_number}', quote=True)
-                schedule = html.escape(json.dumps(listing_occurrences(value), ensure_ascii=False, separators=(',', ':')), quote=True)
+                occurrences = listing_occurrences(value)
+                body = render_listing(value, occurrences)
+                schedule = html.escape(json.dumps(occurrences, ensure_ascii=False, separators=(',', ':')), quote=True)
                 attributes = f' class="event" id="{identifier}" tabindex="-1" data-occurrences="{schedule}"'
-            items.append(f'<li{attributes}>{render_inline(value, event=bool(event_anchor))}</li>')
+            else:
+                body = render_inline(value)
+            items.append(f'<li{attributes}>{body}</li>')
         content.append(f'<ul class="{list_class}">\n' + '\n'.join(items) + '\n</ul>')
         bullets.clear()
 
     for line in lines:
+        if event_anchor and not line.strip() and bullets:
+            continue
         if not line.strip():
             flush_paragraph()
             flush_list()
@@ -843,8 +1051,8 @@ def render_navigation(venues, other_sections):
     )
     return f'''<nav class="sidebar" id="navigation" aria-label="Calendar navigation">
 <h2>Search</h2>
-<label class="sr-only" for="venue-search">Find a venue, event or organiser</label>
-<input id="venue-search" class="venue-search" type="search" placeholder="Venue, event or organiser…" autocomplete="off" aria-controls="venue-search-results">
+<label class="sr-only" for="venue-search">Find a venue, event, artist or organiser</label>
+<input id="venue-search" class="venue-search" type="search" placeholder="Venue, event or artist…" autocomplete="off" aria-controls="venue-search-results">
 <p class="search-status"></p>
 <div class="section-links">{section_links}</div>
 <details id="venues">
@@ -871,7 +1079,8 @@ def render_controls(window_start, window_end):
 <label for="calendar-date-end">Through (optional)<input type="date" id="calendar-date-end" min="{window_start}" max="{window_end}"></label>
 <button type="button" id="calendar-clear-dates">Clear dates</button>
 </div>
-<p id="calendar-status" class="calendar-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="status-row"><p id="calendar-status" class="calendar-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<button id="toggle-venues" type="button" aria-controls="by-venue" hidden>Collapse all</button></div>
 </section>'''
 
 
@@ -904,7 +1113,8 @@ def render_calendar(source):
     other_sections = [(section, f'part-{index + 1}-{anchor_slug(section.title)}') for index, section in enumerate(remaining)]
     venue_markup = '\n'.join(
         f'<section class="venue" id="{html.escape(venue.anchor, quote=True)}">'
-        f'<h3>{render_inline(venue.title)}</h3>\n{render_blocks(venue.lines, event_anchor=venue.anchor)}</section>'
+        f'<h3>{render_inline(venue.title)}</h3><div class="programme" id="list-{venue.anchor}">\n'
+        f'{render_blocks(venue.lines, event_anchor=venue.anchor)}</div></section>'
         for venue in venues
     )
     more_markup = '\n'.join(

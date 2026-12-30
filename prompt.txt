@@ -83,7 +83,7 @@ Do not count a stale attempt as a check this week. Reconcile coverage totals aga
 - Work in Europe/Sofia. The checking date is day one of the 60-day window. The end date is 59 calendar days after it.
 - Discard expired and out-of-window dates. Match listings by physical venue and official title, using a production or programme identifier when needed to distinguish versions. Match repeated occurrences by date and local time. Reconcile confirmed time or venue moves with the prior occurrence and record them as changes. A newly published time for a date already listed with an unpublished time updates that occurrence.
 - Keep each snapshot occurrence’s last-confirmed date. Refresh it when a current source verifies the date, time where published, and venue. Record sold-out and other booking changes when they are explicitly supported. Keep uncertainty visible and preserve previously verified future dates when you cannot confirm a discrepancy.
-- Save the full Markdown report as `Sofia culture YYYY-MM-DD.md` in the working folder, with the checking date in the filename. Keep one rolling UTF-8 JSON snapshot named `Sofia culture latest.json` in that directory with keys `schema_version` (1), `checked_on`, `timezone` (Europe/Sofia), `window_start`, `window_end`, `report_file`, and `listings`. Each listing has `venue`, `title`, `type`, `description`, `source_url`, `details` (hall and booking text), and `occurrences`. Each occurrence has `date` (ISO date), `time` (local HH:MM or null), `booking_status` (sold_out, available if verified, or unknown) and `last_confirmed_on` (ISO date). Replace the snapshot atomically only after saving and validating the full report. Keep the previous snapshot if the report or its validation fails.
+- Save the full Markdown report as `Sofia culture YYYY-MM-DD.md` in the working folder, with the checking date in the filename. Keep one rolling UTF-8 JSON snapshot named `Sofia culture latest.json` in that directory with keys `schema_version` (1), `checked_on`, `timezone` (Europe/Sofia), `window_start`, `window_end`, `report_file`, and `listings`. Each listing has `venue`, `title`, `type`, `description`, `source_url`, `details` (labelled practical information and credits), and `occurrences`. Each occurrence has `date` (ISO date), `time` (local HH:MM or null), `booking_status` (sold_out, available if verified, or unknown) and `last_confirmed_on` (ISO date). Replace the snapshot atomically only after saving and validating the full report. Keep the previous snapshot if the report or its validation fails.
 
 Use a separate object per listing and per occurrence. Set `report_file` to the dated Markdown filename and use the same checking date and window throughout. Store dates as YYYY-MM-DD, times as 24-hour HH:MM strings or JSON null, and booking status as `sold_out`, `available` or `unknown`. A ticket link alone does not establish availability. Use the actual date on which you last confirmed each occurrence, even when other dates in the same listing were verified more recently.
 
@@ -102,11 +102,11 @@ Use `Sofia culture YYYY-MM-DD.md` with the actual check date. Use English month 
 
 ### Примерна сцена
 
-- **[Примерен спектакъл](<https://example.org/performance>)** — Theatre. Guest production. **2027-01-07 19:00 (sold out) · 2027-01-08 19:30.** Main stage.
+- **[Примерен спектакъл](<https://example.org/performance>)** — Type=Theatre | Duration=90 min | Language=Bulgarian | Subtitles=English | About=Two siblings try to save their family theatre before opening night. **2027-01-07 19:00 (price=€15) (sold out) · 2027-01-08 19:30 (price=€20) (note=Discussion afterwards).** Stage=Main stage | Interval=Included | Director=Примерно име
 
 ### Учебна зала
 
-- **[Примерен концерт](<https://example.org/concert>)** — Chamber recital. String quartet. **2027-01-20 (time unpublished).** Small hall.
+- **[Примерен концерт](<https://example.org/concert>)** — Type=Chamber recital | Price=Free | About=A string quartet plays dances collected in the Rhodope Mountains. **2027-01-20 (time unpublished).** Hall=Small hall | Booking=Registration required
 
 ## Changes and dates to double-check
 
@@ -121,17 +121,21 @@ Make the full calendar the first substantive section of the Markdown report, imm
 
 Organise the main list **by physical venue**, using a stable alphabetical order. Include the specific hall or stage where relevant. Keep separate locations separate—for example, the two Sofia Puppet Theatre addresses and the different multiplex branches.
 
-Within each venue, sort entries by their earliest upcoming occurrence. Use one bullet on a single line for each listing. Link the bold official title to the most specific reliable source. Give the type and a brief description, then one bold schedule with ISO dates and local times. Separate occurrences with ` · `. Place each note in its own pair of parentheses, for example `(last confirmed 2026-12-15)`. Finish the schedule with a period inside the bold text. Give hall and booking details after it.
+### Listing format and verification
 
-Follow these formatting rules.
+Within each venue, sort by the next date and time. Write one Markdown bullet on one line per production, with the linked official title, shared fields, one bold schedule and optional Details fields.
+
+- Open the official production, venue or festival page for new or changed listings and gaps. Check authorised sellers for practical details. Reuse an accurate description and credits only for the same unchanged production or film version. Recheck each date, local time, admission, concessions, fees, language, subtitles, access requirements and booking status on each scan. Record only supported facts. Keep the listing when some cannot be confirmed and report important gaps.
+- Begin with `Type=`. Add confirmed shared fields in order, separated by ` | `. Use `Price=` (including free admission or reductions), `Duration=`, `Language=`, `Subtitles=` (language names only), `Access=` (e.g. 16+) and `About=`. Omit missing fields. In About, write one short original English sentence about what the audience will see or hear. Lead with the premise, a documentary’s question, the music or the staging. Omit filler, reviews, cast lists and generic festival labels.
+- List every performance separately, including repeats on the same day. Use ISO dates, 24-hour local times, ` · ` between performances and a final period inside the bold schedule. Use `2027-01-20 (time unpublished)` for a missing time. Preserve `(sold out)` and `(last confirmed 2026-12-15)` where applicable. When a fact varies, omit its shared field and put each verified value beside its own time as `(price=€5)`, `(duration=70 min)`, `(language=Italian)`, `(subtitles=English)` or `(access=16+)`. Use `(note=Q&A with filmmakers)` for other exceptions. Keep parentheses separate, with no nesting or middle dots inside. Omit unknown values and never infer availability.
+- After the schedule, put only useful Details as unique `Label=value` pairs separated by ` | `. Start with stage, interval, booking or registration conditions. Then add verified key credits such as author and director, film year and director, or composer, conductor and principal soloists. Include the organiser or series for search. Leave this part blank if there is nothing to add. Do not repeat visible facts. Keep title links intact and use plain text in fact fields.
+- In the rolling JSON keep `type`, `description` (About or an empty string) and `details` (the labelled text after the schedule or an empty string). Store shared facts as optional string keys `price`, `duration`, `language`, `subtitles`, `access`. When they differ, store those keys on the applicable occurrence objects instead. Store any showtime note as `note` on its occurrence. Preserve all required dates and booking fields.
+- Compare the report and snapshot with both HTML views. Check a repeat performance, a single-date filter, status labels, individual venue collapse, Collapse all, Expand all and the credits in Details. Confirm the full schedule remains visible when Details is closed. Keep dates, statuses, prices and other exceptions attached to the correct performance.
 
 - Preserve official Bulgarian venue and event names and available official Latin/Cyrillic titles. Write explanatory text in English. Include the verified organiser or event series when known in the entry and JSON details for search.
 - Use one entry per film or production at a venue, grouping **all announced upcoming dates and times**. Do not collapse different productions, programmes or materially different versions into one.
 - Keep the same work under each venue where it is being presented.
 - Remove duplicate listings of the same occurrence found through several sources.
-- Keep descriptions brief—normally a phrase, not a synopsis or review.
-- For films, add the year and director when readily available. For concerts, identify the main performers or composers when useful.
-- Mention language/subtitles, registration, free admission or sold-out status when explicitly stated and useful. Do not guess missing information.
 - Keep sold-out qualifying events, clearly labelled. Remove confirmed cancelled occurrences. Flag significant cancellations or changes relative to the rolling calendar, and indicate the last-confirmed date for affected listings carried forward from a source you could not verify.
 - Do not show empty venue headings.
 - Do not replace the full list with highlights or a “top 10.” Keep it manageable through grouping and concise wording.
