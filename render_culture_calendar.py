@@ -94,8 +94,13 @@ time[datetime*="T"] { position: absolute; top: .99rem; left: 0; font-size: clamp
 .sidebar h2 { padding: 0 0 .5rem; font-size: 1.5rem; border: none; }
 .section-links { display: grid; padding: .7rem 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .sidebar a { display: flex; justify-content: space-between; gap: .7rem; font-size: .9rem; padding: .37rem 0; line-height: 1.38; }
+.sidebar details { color: var(--ink); }
+.sidebar summary { width: 100%; justify-content: space-between; min-height: 2.75rem; margin-top: .35rem; font: 1.5rem var(--serif); letter-spacing: -.03em; }
+.venue-sort { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); }
+.venue-sort button { min-width: 2.75rem; font-size: .9rem; }
+.venue-sort button:first-child { text-align: left; }
 .venue-links > li + li { border-top: 1px solid #e1e3d9; }
-.venue-count { font-variant-numeric: tabular-nums; color: var(--text); }
+.venue-count { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
 .search-results { padding-left: .75rem; margin-bottom: .65rem; border-left: 1px solid var(--rule); }
 .search-results a { font-size: .875rem; color: var(--text); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -198,7 +203,14 @@ const calendarVenues = new Map(
 const navigation = document.getElementById('navigation');
 const search = navigation.querySelector('input');
 const searchStatus = navigation.querySelector('.search-status');
-const venueLinks = Array.from(navigation.querySelectorAll('.venue-links > li'), node => {
+const venueMenu = document.getElementById('venues');
+const venueTotal = document.getElementById('venue-total');
+const venueList = document.getElementById('venue-search-results');
+const byName = document.getElementById('sort-name');
+const byCount = document.getElementById('sort-count');
+let openBeforeSearch;
+let countOrder = 0;
+const venueLinks = Array.from(venueList.children, node => {
   const venue = calendarVenues.get(node.querySelector('a').getAttribute('href').slice(1));
   const results = document.createElement('ul');
   results.className = 'search-results';
@@ -324,9 +336,31 @@ function selectView(next) {
   applyFilters();
 }
 
+// Sort a copy so ties keep the report's alphabetical order and date rows never move.
+function orderVenues() {
+  const ordered = countOrder ? [...venueLinks].sort((a, b) =>
+    countOrder * (a.venue.matches.length - b.venue.matches.length)) : venueLinks;
+  venueList.append(...ordered.map(entry => entry.node));
+  venueView.append(...ordered.map(entry => entry.venue.node));
+  venueList.scrollTop = 0;
+}
+
+function chooseOrder(direction) {
+  countOrder = direction;
+  byName.setAttribute('aria-pressed', String(!direction));
+  byCount.setAttribute('aria-pressed', String(!!direction));
+  byCount.querySelector('span').textContent = direction < 0 ? '↓' : direction > 0 ? '↑' : '↕';
+  byCount.setAttribute('aria-label', direction < 0
+    ? 'Events, most first. Show fewest first' : direction > 0
+    ? 'Events, fewest first. Show most first' : 'Events, show most first');
+  orderVenues();
+}
+byName.onclick = () => chooseOrder(0);
+byCount.onclick = () => chooseOrder(countOrder < 0 ? 1 : -1);
+
 function updateNavigation(showResults) {
   for (const { node, venue, results, count } of venueLinks) {
-    const events = venue.events.filter(event => event.visibleOccurrences.length);
+    const events = venue.matches;
     node.hidden = !events.length;
     count.textContent = events.length;
     count.setAttribute('aria-label', events.length + ' listings');
@@ -342,9 +376,10 @@ function updateNavigation(showResults) {
       results.append(item);
     }
   }
+  if (countOrder) orderVenues();
 }
 
-function applyFilters() {
+function applyFilters(change) {
   const queries = queryTerms(search.value);
   const explicitDates = Boolean(startDate.value || endDate.value);
   const showUpcoming = view === 'date' && !explicitDates;
@@ -357,12 +392,19 @@ function applyFilters() {
   dates.textContent = !explicitDates || reversed ? 'Dates' : dateLabel(from, through);
   dates.setAttribute('aria-label', dates.textContent === 'Dates' ? 'Dates' : 'Dates, ' + dates.textContent);
   find.classList.toggle('active', queries.length > 0);
+  if (queries.length) {
+    if (openBeforeSearch === undefined) openBeforeSearch = venueMenu.open;
+    if (change?.target === search) venueMenu.open = true;
+  } else if (openBeforeSearch !== undefined) {
+    venueMenu.open = openBeforeSearch;
+    openBeforeSearch = undefined;
+  }
   let occurrenceCount = 0;
   let listingCount = 0;
   let venueCount = 0;
 
   for (const venue of calendarVenues.values()) {
-    let venueMatches = false;
+    venue.matches = [];
     for (const event of venue.events) {
       const textMatches = !queries.length || matches(event.index, queries);
       event.visibleOccurrences = textMatches && !reversed && !outside
@@ -370,7 +412,7 @@ function applyFilters() {
         : [];
       event.node.hidden = event.visibleOccurrences.length === 0;
       if (!event.node.hidden) {
-        venueMatches = true;
+        venue.matches.push(event);
         occurrenceCount += event.visibleOccurrences.length;
         listingCount += 1;
       }
@@ -379,10 +421,11 @@ function applyFilters() {
           + (event.dateText.endsWith('.') ? '.' : '')
         : event.dateText;
     }
-    venue.node.hidden = !venueMatches;
-    if (venueMatches) venueCount += 1;
+    venue.node.hidden = !venue.matches.length;
+    if (venue.matches.length) venueCount += 1;
   }
 
+  venueTotal.textContent = venueCount;
   const total = (n, word) => n.toLocaleString('en-GB') + ' ' + word + (n === 1 ? '' : 's');
   let message = [total(occurrenceCount, 'occurrence'), total(listingCount, 'listing'),
     total(venueCount, 'venue')].join(' · ');
@@ -772,7 +815,14 @@ def render_navigation(venues, other_sections):
 <input id="venue-search" class="venue-search" type="search" placeholder="Venue, event or organiser…" autocomplete="off" aria-controls="venue-search-results">
 <p class="search-status"></p>
 <div class="section-links">{section_links}</div>
+<details id="venues">
+<summary><span>Venues (<span id="venue-total">{len(venues)}</span>)</span></summary>
+<div class="venue-sort" role="group" aria-label="Sort venues">
+<button type="button" id="sort-name" aria-pressed="true" aria-label="A–Z, alphabetical order">A–Z</button>
+<button type="button" id="sort-count" aria-pressed="false" aria-label="Events, show most first">Events <span aria-hidden="true">↕</span></button>
+</div>
 <ul class="venue-links" id="venue-search-results">{venue_links}</ul>
+</details>
 </nav>'''
 
 
@@ -813,6 +863,7 @@ def render_header(title, introduction, start, end):
 def render_calendar(source):
     title, introduction, sections = parse_report(source)
     venues, calendar_intro, remaining = extract_calendar(sections)
+    venues.sort(key=lambda venue: venue.title.casefold())
     schedules = [
         listing_occurrences(line[2:])
         for venue in venues for line in venue.lines if line.startswith('- ')
