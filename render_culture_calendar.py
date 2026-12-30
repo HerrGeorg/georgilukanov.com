@@ -382,13 +382,11 @@ function updateNavigation(showResults) {
 function applyFilters(change) {
   const queries = queryTerms(search.value);
   const explicitDates = Boolean(startDate.value || endDate.value);
-  const showUpcoming = view === 'date' && !explicitDates;
-  defaultStart = showUpcoming ? todayInSofia() : '';
+  defaultStart = explicitDates ? '' : todayInSofia();
   const from = defaultStart || startDate.value || endDate.value;
-  const through = showUpcoming ? windowEnd : (endDate.value || startDate.value);
-  const dateActive = Boolean(from);
+  const through = explicitDates ? (endDate.value || startDate.value) : windowEnd;
   const reversed = explicitDates && from > through;
-  const outside = dateActive && (through < windowStart || from > windowEnd);
+  const outside = through < windowStart || from > windowEnd;
   dates.textContent = !explicitDates || reversed ? 'Dates' : dateLabel(from, through);
   dates.setAttribute('aria-label', dates.textContent === 'Dates' ? 'Dates' : 'Dates, ' + dates.textContent);
   find.classList.toggle('active', queries.length > 0);
@@ -408,7 +406,7 @@ function applyFilters(change) {
     for (const event of venue.events) {
       const textMatches = !queries.length || matches(event.index, queries);
       event.visibleOccurrences = textMatches && !reversed && !outside
-        ? event.occurrences.filter(occurrence => !dateActive || (occurrence.date >= from && occurrence.date <= through))
+        ? event.occurrences.filter(occurrence => occurrence.date >= from && occurrence.date <= through)
         : [];
       event.node.hidden = event.visibleOccurrences.length === 0;
       if (!event.node.hidden) {
@@ -416,7 +414,7 @@ function applyFilters(change) {
         occurrenceCount += event.visibleOccurrences.length;
         listingCount += 1;
       }
-      event.dateBlock.textContent = dateActive && event.visibleOccurrences.length
+      event.dateBlock.textContent = event.visibleOccurrences.length
         ? event.visibleOccurrences.map(occurrence => occurrence.label).join(' · ')
           + (event.dateText.endsWith('.') ? '.' : '')
         : event.dateText;
@@ -432,9 +430,9 @@ function applyFilters(change) {
   if (reversed) {
     message = 'Choose an end date on or after the start date.';
   } else if (outside) {
-    message = showUpcoming
-      ? 'No upcoming events in this report. Its coverage ended on ' + windowEnd + '.'
-      : 'The selected dates are outside this report’s coverage.';
+    message = explicitDates
+      ? 'The selected dates are outside this report’s coverage.'
+      : 'No upcoming events in this report. Its coverage ended on ' + windowEnd + '.';
   } else if (!occurrenceCount) {
     message = 'No matching scheduled events.';
   }
